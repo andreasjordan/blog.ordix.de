@@ -2,6 +2,8 @@
 
 Author: Andreas Jordan (anj@ordix.de)
 
+Published at: https://blog.ordix.de/how-do-i-install-the-powershell-module-dbatools
+
 
 
 Questions are regularly asked in the "[#dbatools](https://sqlcommunity.slack.com/#dbatools)" channel of the "[SQL Server Community](https://sqlcommunity.slack.com/)" workspace on the [Slack](https://slack.com/intl/de-de/) platform about the correct installation of the [dbatools](https://dbatools.io/) PowerShell module. There are several answers to this question, many of which are described in the [documentation](https://dbatools.io/download/). I would like to describe here how I perform the automated installation on our virtual training systems.

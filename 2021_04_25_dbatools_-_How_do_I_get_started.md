@@ -2,6 +2,8 @@
 
 Author: Andreas Jordan (anj@ordix.de)
 
+Published at: https://blog.ordix.de/dbatools-how-do-i-get-started
+
 
 
 Whenever I give a training on Microsoft SQL Server administration, I tell about the benefits of the PowerShell module dbatools. I can use it to perform many administrative tasks without having to connect to the server via RDP and without having to start SQL Server Management Studio. Especially the administration of a large number of instances is thus possible from a central location and with a uniform context. In addition, I can start with single, simple and readable commands for queries or smaller administrative tasks. Later, I can build on this to write complex programs, since PowerShell is not just a scripting language but a complete object-oriented programming language. 
