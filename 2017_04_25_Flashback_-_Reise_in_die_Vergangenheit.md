@@ -4,7 +4,11 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/lashback-reise-in-die-vergangenheit-warum-oracle-zeitreisen-anbietenkann-der-microsoft-sql-server-aber-nicht
 
+Stand: April 2017 · Aktualisiert: September 2026
+
 Warum bietet Oracle die Funktionalität „Flashback-Query" und der MS SQL Server nicht? Wie sich die beiden Datenbankmanagementsysteme in ihrer Arbeitsweise und Funktionalität unterscheiden, werden wir näher erläutern. Dabei werden auch die Begriffe Lesekonsistenz und Isolationslevel behandelt.
+
+**Nachtrag (September 2026):** Es geht in diesem Artikel um die grundsätzliche Funktionalität der Datenbank ohne zusätzliche Konfiguration und ohne zusätzlichen Speicherplatzbedarf. Denn auch der Microsoft SQL Server kennt eine Abfrage auf einen vergangenen Zeitpunkt — seit der Version 2016 mit den systemversionierten temporalen Tabellen und der Klausel `FOR SYSTEM_TIME AS OF`. Dazu muss die Tabelle vorher ausdrücklich mit `SYSTEM_VERSIONING = ON` eingerichtet werden, und die Historie landet in einer eigenen Tabelle. Wer die Versionierung nicht vorher eingeschaltet hat, kommt auch beim SQL Server 2025 nicht in die Vergangenheit.
 
 ### Wie sahen die Daten gestern aus?
 
@@ -24,7 +28,7 @@ Von der Verarbeitung dieser Informationen völlig unabhängig erfolgt die Übert
 
 ### Technische Umsetzung
 
-Beim MS SQL Server werden die Informationen zunächst im Hauptspeicher, genauer gesagt im Log Buffer gehalten. Dieser relativ kleine Bereich, mit wenigen MB, enthält die Redo- und die Undo-Informationen in Form von Statements. Er wird in kurzen Intervallen und auf jeden Fall beim Commit auf die Festplatte geschrieben. Dort landen die Informationen im Transaktionsprotokoll, einer Datei, die mitunter relativ groß werden kann. Denn je nach Konfiguration der Datenbank werden die einzelnen Bereiche dieser Datei (Virtual Log Files) erst dann zur Wiederverwendung freigegeben, wenn die Informationen durch ein Backup (genauer gesagt durch eine Transaktionsprotokollsicherung) verarbeitet wurden.
+Beim MS SQL Server werden die Informationen zunächst im Hauptspeicher, genauer gesagt im Log Buffer gehalten. Dieser Bereich ist tatsächlich klein: Der Log Block, also die Einheit, die der SQL Server puffert und auf die Platte schreibt, ist maximal 60 KB groß. Er enthält die Redo- und die Undo-Informationen — nicht in Form von SQL-Statements, sondern als Log Records, die entweder die ausgeführte logische Operation oder das Vorher- und Nachher-Abbild der geänderten Daten festhalten. Er wird in kurzen Intervallen und auf jeden Fall beim Commit auf die Festplatte geschrieben. Dort landen die Informationen im Transaktionsprotokoll, einer Datei, die mitunter relativ groß werden kann. Denn je nach Konfiguration der Datenbank werden die einzelnen Bereiche dieser Datei (Virtual Log Files) erst dann zur Wiederverwendung freigegeben, wenn die Informationen durch ein Backup (genauer gesagt durch eine Transaktionsprotokollsicherung) verarbeitet wurden.
 
 Auch Oracle besitzt einen Log Buffer mit der gleichen Funktionalität wie der MS SQL Server. Allerdings werden die Undo- und Redo-Informationen im Folgenden nicht gemeinsam verarbeitet. So besitzt Oracle eine zusätzliche Komponente: Den Undo Tablespace. Dieser enthält die Daten-Werte aus den Undo-Informationen, also die „Before Images". Da es sich um einen Tablespace handelt, liegen die Informationen sowohl im Hauptspeicher als auch auf der Festplatte vor, alle Änderungen werden ebenfalls durch Redo-Informationen gesichert. Damit liegen diese Informationen auch nach dem Ende der Transaktion und sogar nach einem Neustart der Instanz weiterhin vor.
 
@@ -52,7 +56,7 @@ Mithilfe der Undo-Informationen kann der Zustand der Daten nicht nur zum Zeitpun
 
 ### Konfigurationsparameter
 
-Zwei Konfigurationsparameter haben direkten Einfluss auf die Verfügbarkeit von Flashback-Query. Zum einen die Option `UNDO_RETENTION`für das System. Diese Angabe in Sekunden bestimmt, wie lange die Undo-Daten nach Ende einer Transaktion vorgehalten werden. Dieser Wert gilt nur für automatisch vergrößernde Undo Tablespaces. Des Weiteren darf die `MAXSIZE` nicht erreicht werden.
+Zwei Konfigurationsparameter haben direkten Einfluss auf die Verfügbarkeit von Flashback-Query. Zum einen die Option `UNDO_RETENTION` für das System. Diese Angabe in Sekunden bestimmt, wie lange die Undo-Daten nach Ende einer Transaktion vorgehalten werden. Dieser Wert gilt nur für automatisch vergrößernde Undo Tablespaces. Des Weiteren darf die `MAXSIZE` nicht erreicht werden.
 
 Zum anderen kann die Option `RETENTION GUARANTEE` für den Undo Tablespace die unbedingte Einhaltung der `UNDO_RETENTION` garantieren. Dies kann jedoch zu Abbrüchen von schreibenden Transaktionen führen, wenn nicht ausreichend Speicher vorhanden ist.
 
@@ -75,9 +79,14 @@ Redo Log-Dateien speichern Informationen über alle Datenänderungen in den Tabl
 
 ### Quellen
 
-[Q1] Oracle Database concepts:
-http://docs.oracle.com/database/121/CNCPT/consist.htm#GUID-00A3688F-1219-423C-A5ED-4B8F25BEEAFB__BABFDBAJ
+[Q1] [Oracle Database Concepts: Data Concurrency and Consistency](https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/data-concurrency-and-consistency.html) (Oracle 19c; der Artikel von 2017 verwies auf dieselbe Stelle in der Dokumentation zu Oracle 12.1)
+
+[Q2] [Oracle Database Development Guide: Using Oracle Flashback Technology](https://docs.oracle.com/en/database/oracle/oracle-database/19/adfns/flashback.html)
+
+[Q3] [SQL Server Transaction Log Architecture and Management Guide](https://learn.microsoft.com/de-de/sql/relational-databases/sql-server-transaction-log-architecture-and-management-guide)
+
+[Q4] [Temporale Tabellen im Microsoft SQL Server](https://learn.microsoft.com/de-de/sql/relational-databases/tables/temporal-tables)
 
 ### Bildnachweis
 
-© commons.wikimedia.org | Oto Godfrey, Justin Morton | TeamTimeCar
+Titelbild auf blog.ordix.de: © commons.wikimedia.org | Oto Godfrey, Justin Morton | TeamTimeCar

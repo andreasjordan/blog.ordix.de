@@ -4,7 +4,9 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/berufs-und-studienorientierungstag-am-gymnasium-eltville
 
-Beim Berufs- und Studienorientierungstag (kurz BSO-Tag) am Gymnasium Eltville ging es für die gesamte Oberstufe am 30. Januar nur um ein Thema: Wie geht es weiter nach dem Abitur?
+Stand: Februar 2020 · Aktualisiert: September 2026
+
+Beim Berufs- und Studienorientierungstag (kurz BSO-Tag) am Gymnasium Eltville ging es für die gesamte Oberstufe am 30. Januar 2020 nur um ein Thema: Wie geht es weiter nach dem Abitur?
 
 Die Schülerinnen und Schüler der Q3 – die in Kürze ihr Abitur machen werden – konnten mit Vertretern der Arbeitsagentur Wiesbaden einen Eignungstest für bestimmte Studienfelder absolvieren, während die Schülerinnen und Schüler der Q1 die Uni Mainz besuchten.
 
@@ -19,7 +21,7 @@ Wer nicht so tief in den technischen Bereich einsteigen wollte, war im dritten W
 Das Fazit der Schülerinnen und Schüler der E-Phase war durchweg positiv: Hilfreich, interessant, lehrreich, spannend, neu und abwechslungsreich waren die meist genannten Adjektive, mit denen der Tag beschrieben wurde.
 Auch wir von der ORDIX AG freuen uns, dass wir den Schülerinnen und Schülern zeigen konnten, dass Informatik doch spannender ist, als viele zunächst dachten.
 
-Weitere Informationen gibt es auf der [Seite des Gymnasiums Eltville](https://gym-eltville.mzrt.de/index.php/berufs-und-studienorientierung-bso-fuer-die-e-phase.html).
+Weitere Informationen gibt es auf der [Seite des Gymnasiums Eltville](https://gymnasiumeltville.de/konzepte-angebote/).
 
 ![Foto vom Berufs- und Studienorientierungstag am Gymnasium Eltville](https://blog.ordix.de/images/easyblog_articles/490/b2ap3_small_o-tag-1.jpg)
 
@@ -33,4 +35,4 @@ Weitere Informationen gibt es auf der [Seite des Gymnasiums Eltville](https://gy
 
 ![Foto vom Berufs- und Studienorientierungstag am Gymnasium Eltville](https://blog.ordix.de/images/easyblog_articles/490/b2ap3_small_o-tag-4.jpg)
 
-Titelbild: Renate007, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode)
+Titelbild auf blog.ordix.de: Renate007, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode)

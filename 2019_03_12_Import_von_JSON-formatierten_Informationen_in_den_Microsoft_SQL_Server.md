@@ -4,11 +4,13 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/import-von-json-formatierten-informationen-in-den-microsoft-sql-server-1
 
+Stand: März 2019, JSON-Funktionen ab SQL Server 2016 · Aktualisiert: September 2026
+
 Zumindest in meinem Projektumfeld kommt es immer wieder vor, dass mal eben schnell ein paar Daten aus einer Datenbank ermittelt und per Mail an andere Personen zu übertragen sind.
 
 Wenn es sich um komplexere Datenstrukturen handelt, dann stellt sich immer die Frage: In welchem Format sollen die Daten bereitgestellt werden. Statt der klassischen Wege der CSV-Datei oder Excel-Tabelle möchte ich in diesem Artikel JSON als Alternative vorstellen.
 
-Dies ist die Fortsetzung zum ersten Teil: [JSON als elegante Formatierung von Abfrage-Ergebnissen zum schnellen Datenaustausch](https://blog.ordix.de/technologien/json-als-elegante-formatierung-von-abfrage-ergebnissen-zum-schnellen-datenaustausch).
+Dies ist die Fortsetzung zum ersten Teil: [JSON als elegante Formatierung von Abfrage-Ergebnissen zum schnellen Datenaustausch](https://blog.ordix.de/json-als-elegante-formatierung-von-abfrage-ergebnissen-zum-schnellen-datenaustausch).
 
 ### Vorab: Meine Beispieldaten
 
@@ -16,7 +18,7 @@ Hier zunächst ein korrekt als JSON-formatierter Auszug der im ersten Teil erzeu
 
 Datenpaket 1: Id, Name und Reputation von fünf Nutzern
 
-```
+```json
 [{
 		"Id": 22656,
 		"DisplayName": "Jon Skeet",
@@ -43,7 +45,7 @@ Datenpaket 1: Id, Name und Reputation von fünf Nutzern
 
 Datenpaket 2: Id, Name und Reputation von drei Nutzern sowie jeweils einige ihrer Beiträge mit Angabe von Id, Erstellungsdatum und Anzahl der Antworten
 
-```
+```json
 [{
       "User": {
          "Id": 22656,
@@ -109,7 +111,7 @@ Datenpaket 2: Id, Name und Reputation von drei Nutzern sowie jeweils einige ihre
 
 Um beide Datenpakete importieren zu können, werden diese Tabellen benötigt:
 
-```
+```sql
 CREATE TABLE UserReputation
 ( Id            INT PRIMARY KEY
 , DisplayName   VARCHAR(100)
@@ -130,7 +132,7 @@ Das erste Datenpaket enthält lediglich Objekte eines Typs und kann daher in ein
 
 Vor dem INSERT schauen wir uns die Daten aber erst einmal an. Die OPENJSON-Funktion zerlegt das Datenpaket in die einzelnen Objekte und zeigt jedes Objekt als eine Zeile an.
 
-```
+```sql
 DECLARE @JsonString AS VARCHAR(MAX) = '[{"Id":22656,"DisplayName":"Jon Skeet","Reputation":990402},{"Id":29407,"DisplayName":"Darin Dimitrov","Reputation":768383},{"Id":157882,"DisplayName":"BalusC","Reputation":766766},{"Id":6309,"DisplayName":"VonC","Reputation": 730237},{"Id":17034,"DisplayName":"Hans Passant","Reputation":728015}]'
 SELECT * FROM OPENJSON(@JsonString)
 ```
@@ -141,7 +143,7 @@ Jedes Objekt ist weiterhin ein JSON-String, der in einer Spalte mit dem Namen �
 
 Durch die Angabe der optionalen WITH-Klausel kann das Ausgabeschema definiert werden, wir können uns so also die Attribute der Objekte in einzelnen Spalten ausgeben lassen.
 
-```
+```sql
 DECLARE @JsonString AS VARCHAR(MAX) = '[{"Id":22656,"DisplayName":"Jon Skeet","Reputation":990402},{"Id":29407,"DisplayName":"Darin Dimitrov","Reputation":768383},{"Id":157882,"DisplayName":"BalusC","Reputation":766766},{"Id":6309,"DisplayName":"VonC","Reputation": 730237},{"Id":17034,"DisplayName":"Hans Passant","Reputation":728015}]'
 SELECT *
   FROM OPENJSON(@JsonString)
@@ -155,7 +157,7 @@ SELECT *
 
 So ist es nur noch ein kleiner Schritt, die Daten in die Tabelle einzufügen.
 
-```
+```sql
 DECLARE @JsonString AS VARCHAR(MAX) = '[{"Id":22656,"DisplayName":"Jon Skeet","Reputation":990402},{"Id":29407,"DisplayName":"Darin Dimitrov","Reputation":768383},{"Id":157882,"DisplayName":"BalusC","Reputation":766766},{"Id":6309,"DisplayName":"VonC","Reputation": 730237},{"Id":17034,"DisplayName":"Hans Passant","Reputation":728015}]'
 INSERT INTO UserReputation
 SELECT *
@@ -172,7 +174,7 @@ Einer der großen Vorteile des JSON-Formates ist es, dass auch komplexe Struktur
 
 Auch hier zunächst die Ausgabe von OPENJSON.
 
-```
+```sql
 DECLARE @JsonString AS NVARCHAR(MAX) = '[{"User":{"Id":22656,"DisplayName":"Jon Skeet","Reputation":990402},"Posts":[{"Id":194484,"CreationDate":"2008-10-11T19:30:45.407","AnswerCount":37},{"Id":215548,"CreationDate":"2008-10-18T20:47:40.003","AnswerCount":42},{"Id":3438806,"CreationDate":"2010-08-09T09:40:42.517","AnswerCount":10},{"Id":3657778,"CreationDate":"2010-09-07T10:27:17.253","AnswerCount":9}]},{"User":{"Id":29407,"DisplayName":"Darin Dimitrov","Reputation":768383},"Posts":[{"Id":269988,"CreationDate":"2008-11-06T19:40:47.670","AnswerCount":6},{"Id":311696,"CreationDate":"2008-11-22T19:51:53.737","AnswerCount":5},{"Id":3220242,"CreationDate":"2010-07-10T17:47:54.397","AnswerCount":6}]},{"User":{"Id":69083,"DisplayName":"Guffa","Reputation":504630},"Posts":[{"Id":2643812,"CreationDate":"2010-04-15T08:41:19.703","AnswerCount":2},{"Id":2740709,"CreationDate":"2010-04-29T20:53:45.680","AnswerCount":1}]}]'
 SELECT * FROM OPENJSON(@JsonString)
 ```
@@ -183,7 +185,7 @@ Hier bekommen wir wieder eine Zeile pro JSON-Objekt. Diese JSON-Objekte bestehen
 
 Die DECLARE-Zeile lasse ich im Folgenden jeweils weg, damit es hier übersichtlicher ist. Das nächste SQL lautet also:
 
-```
+```sql
 SELECT *
   FROM OPENJSON(@JsonString) WITH ( [User]  NVARCHAR(MAX) AS JSON
                                   , Posts   NVARCHAR(MAX) AS JSON
@@ -197,7 +199,7 @@ Zu beachten ist hier, dass „User" ein reserviertes Wort ist und daher in eckig
 
 Um nun an die einzelnen Informationen zu einem Benutzer zu gelangen, muss der Inhalt der Spalte „User" wieder mit der Funktion OPENJSON zerlegt werden. Hier nutze ich die Funktionalität „CROSS APPLY".
 
-```
+```sql
 SELECT [User].*, Posts
   FROM OPENJSON(@JsonString) WITH ( [User]  NVARCHAR(MAX) AS JSON
                                   , Posts   NVARCHAR(MAX) AS JSON
@@ -212,7 +214,7 @@ SELECT [User].*, Posts
 
 Auch zur Zerlegung der Beiträge kann diese Funktion genutzt werden, indem einfach ein weiteres CROSS APPLY angefügt wird.
 
-```
+```sql
 SELECT [User].*, Posts.*
   FROM OPENJSON(@JsonString) WITH ( [User]  NVARCHAR(MAX) AS JSON
                                   , Posts   NVARCHAR(MAX) AS JSON
@@ -234,7 +236,7 @@ Damit steigt allerdings die Anzahl der ausgegebenen Datensätze an, da für jede
 
 Um nun den Import in die Tabellen vornehmen zu können, müssen lediglich beide Abfragen nacheinander ausgeführt werden: Einmal nur die Benutzer und einmal die Beiträge mit zusätzlicher Angabe der Benutzer-Id.
 
-```
+```sql
 INSERT INTO UserReputation
 SELECT [User].*
   FROM OPENJSON(@JsonString) WITH ( [User]  NVARCHAR(MAX) AS JSON
@@ -265,8 +267,10 @@ Mit wenig Aufwand kann das Ergebnis einer Abfrage in ein JSON-Dokument umgewande
 
 Auch wenn ich die Funktionalität hier am Beispiel des Microsoft SQL Servers gezeigt habe, so ist dies auch bei anderen relationalen Datenbanken möglich.
 
+**Nachtrag (September 2026):** Die Beispiele aus beiden Teilen gibt es auch als PowerShell-Skript, das die Abfragen mit dem Modul dbatools ausführt und die JSON-Dokumente weiterverarbeitet: [SQLServer_JSON_01_de.ps1](https://github.com/andreasjordan/blog.ordix.de/blob/main/scripts/SQLServer_JSON_01_de.ps1) in meinem GitHub-Repository.
+
 ### Links/Quellen
 
-JSON-Daten in SQL Server: https://docs.microsoft.com/de-de/sql/relational-databases/json/json-data-sql-server
+[JSON-Daten in SQL Server](https://learn.microsoft.com/de-de/sql/relational-databases/json/json-data-sql-server)
 
-Dokumentation der Funktion OPENJSON: https://docs.microsoft.com/de-de/sql/t-sql/functions/openjson-transact-sql
+[Dokumentation der Funktion OPENJSON](https://learn.microsoft.com/de-de/sql/t-sql/functions/openjson-transact-sql)
