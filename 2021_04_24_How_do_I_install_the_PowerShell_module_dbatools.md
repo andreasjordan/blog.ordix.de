@@ -4,8 +4,7 @@ Author: Andreas Jordan (anj@ordix.de)
 
 Published at: https://blog.ordix.de/how-do-i-install-the-powershell-module-dbatools
 
-Status: April 2021, tested with Windows Server 2016 and Windows PowerShell 5.1
-Updated: September 2026
+Status: April 2021, tested with Windows Server 2016 and Windows PowerShell 5.1 · Updated: September 2026
 
 
 

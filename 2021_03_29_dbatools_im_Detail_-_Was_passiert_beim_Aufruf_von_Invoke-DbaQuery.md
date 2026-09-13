@@ -4,8 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/dbatools-aufruf-von-invoke-dbaquery
 
-Stand: März 2021, geprüft mit SQL Server 2016 und dbatools 1.x 
-Aktualisiert: September 2026
+Stand: März 2021, geprüft mit SQL Server 2016 und dbatools 1.x · Aktualisiert: September 2026
 
 
 

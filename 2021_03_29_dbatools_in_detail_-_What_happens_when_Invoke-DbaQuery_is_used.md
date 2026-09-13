@@ -4,8 +4,7 @@ Author: Andreas Jordan (anj@ordix.de)
 
 Published at: https://blog.ordix.de/dbatools-a-simple-database-query-with-invoke-dbaquery
 
-Status: March 2021, tested with SQL Server 2016 and dbatools 1.x 
-Updated: September 2026
+Status: March 2021, tested with SQL Server 2016 and dbatools 1.x · Updated: September 2026
 
 
 

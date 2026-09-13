@@ -4,8 +4,7 @@ Author: Andreas Jordan (anj@ordix.de)
 
 Published at: https://blog.ordix.de/dbatools-how-do-i-get-started
 
-Status: April 2021, tested with Windows PowerShell 5.1 and dbatools 1.x
-Updated: September 2026
+Status: April 2021, tested with Windows PowerShell 5.1 and dbatools 1.x · Updated: September 2026
 
 
 

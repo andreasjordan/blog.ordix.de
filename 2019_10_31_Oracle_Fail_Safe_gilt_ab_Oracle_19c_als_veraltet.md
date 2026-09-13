@@ -4,8 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/oracle-fail-safe-gilt-ab-oracle-19c-als-veraltet
 
-Stand: Oktober 2019
-Aktualisiert: September 2026
+Stand: Oktober 2019 · Aktualisiert: September 2026
 
 Es gibt noch einige Kunden, die ihre Oracle Instanzen unter Windows und zudem innerhalb eines Windows Failover Clusters betreiben. Dabei setzen sie Oracle Fail Safe ein, um die benötigten Cluster-Ressourcen korrekt zu konfigurieren.
 
