@@ -4,7 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/json-als-elegante-formatierung-von-abfrage-ergebnissen-zum-schnellen-datenaustausch
 
-Stand: August 2018, geprüft mit SQL Server 2016 und der Datenbank StackOverflow2010 · Aktualisiert: September 2026
+Erschienen: August 2018, geprüft mit SQL Server 2016 und der Datenbank StackOverflow2010 · Aktualisiert: September 2026
 
 Zumindest in meinem Projektumfeld kommt es immer wieder vor, dass mal eben schnell ein paar Daten aus einer Datenbank ermittelt und per Mail an andere Personen zu übertragen sind. Wenn es sich um komplexere Datenstrukturen handelt, dann stellt sich immer die Frage: In welchem Format sollen die Daten bereitgestellt werden. Statt der klassischen Wege der CSV-Datei oder Excel-Tabelle möchte ich in diesem Artikel JSON als Alternative vorstellen.
 

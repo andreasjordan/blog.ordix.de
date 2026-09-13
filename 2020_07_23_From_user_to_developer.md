@@ -4,7 +4,7 @@ Author: Andreas Jordan (anj@ordix.de)
 
 Published at: https://blog.ordix.de/powershell-module-dbatools-to-manage-microsoft-sql-servers
 
-Status: July 2020, tested with dbatools 1.0.114 · Updated: September 2026
+Published: July 2020, tested with dbatools 1.0.114 · Updated: September 2026
 
 
 ### First use in our training courses

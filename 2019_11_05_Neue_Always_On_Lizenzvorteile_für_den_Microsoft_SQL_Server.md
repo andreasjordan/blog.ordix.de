@@ -4,7 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/neue-always-on-lizenzvorteile-fuer-den-microsoft-sql-server
 
-Stand: November 2019 · Aktualisiert: September 2026
+Erschienen: November 2019 · Aktualisiert: September 2026
 
 Haben Sie Ihre aktuellen Lizenzen für den Microsoft SQL Server mit Software Assurance erworben? Oder planen Sie die Anschaffung neuer Lizenzen und überlegen, ob Sie für diese Software Assurance kaufen? Seit dem 1. November 2019 gibt es neue Gründe für die Nutzung der Software Assurance, die auch für bereits gekaufte Lizenzen gelten.
 

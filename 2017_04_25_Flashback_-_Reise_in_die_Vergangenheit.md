@@ -4,7 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/lashback-reise-in-die-vergangenheit-warum-oracle-zeitreisen-anbietenkann-der-microsoft-sql-server-aber-nicht
 
-Stand: April 2017 · Aktualisiert: September 2026
+Erschienen: April 2017 · Aktualisiert: September 2026
 
 Warum bietet Oracle die Funktionalität „Flashback-Query" und der MS SQL Server nicht? Wie sich die beiden Datenbankmanagementsysteme in ihrer Arbeitsweise und Funktionalität unterscheiden, werden wir näher erläutern. Dabei werden auch die Begriffe Lesekonsistenz und Isolationslevel behandelt.
 

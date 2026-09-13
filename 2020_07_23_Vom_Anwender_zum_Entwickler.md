@@ -4,7 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/vom-anwender-zum-entwickler
 
-Stand: Juli 2020, geprüft mit dbatools 1.0.114 · Aktualisiert: September 2026
+Erschienen: Juli 2020, geprüft mit dbatools 1.0.114 · Aktualisiert: September 2026
 
 
 ### Erster Einsatz in unseren Schulungen

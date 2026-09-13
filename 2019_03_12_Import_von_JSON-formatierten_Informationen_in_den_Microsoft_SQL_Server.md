@@ -4,7 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/import-von-json-formatierten-informationen-in-den-microsoft-sql-server-1
 
-Stand: März 2019, JSON-Funktionen ab SQL Server 2016 · Aktualisiert: September 2026
+Erschienen: März 2019, JSON-Funktionen ab SQL Server 2016 · Aktualisiert: September 2026
 
 Zumindest in meinem Projektumfeld kommt es immer wieder vor, dass mal eben schnell ein paar Daten aus einer Datenbank ermittelt und per Mail an andere Personen zu übertragen sind.
 
