@@ -4,7 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/dbatools-als-ersatz-fuer-den-sql-server-configuration-manager
 
-Stand: Juli 2021, geprüft mit SQL Server 2017 und dbatools 1.x · Aktualisiert: September 2026
+Erschienen: Juli 2021, geprüft mit SQL Server 2017 und dbatools 1.x · Aktualisiert: September 2026
 
 Die Kontrolle oder Anpassung der Netzwerkkonfiguration eines Microsoft SQL Servers ist für viele Administrator:innen immer noch ein Grund, sich per RDP auf den Server selbst zu verbinden und dort den SQL Server Configuration Manager zu starten. Aber dazu gibt es seit 2021 eine Alternative, denn ich habe dem PowerShell-Modul **dbatools** zwei neue Befehle spendiert.
 
