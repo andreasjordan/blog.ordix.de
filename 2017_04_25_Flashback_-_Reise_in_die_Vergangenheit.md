@@ -85,7 +85,7 @@ Redo Log-Dateien speichern Informationen über alle Datenänderungen in den Tabl
 
 [Q3] [SQL Server Transaction Log Architecture and Management Guide](https://learn.microsoft.com/de-de/sql/relational-databases/sql-server-transaction-log-architecture-and-management-guide)
 
-[Q4] [Temporale Tabellen im Microsoft SQL Server](https://learn.microsoft.com/de-de/sql/relational-databases/tables/temporal-tables)
+[Q4] [Temporale Tabellen im Microsoft SQL Server](https://learn.microsoft.com/de-de/sql/relational-databases/tables/temporal/overview)
 
 ### Bildnachweis
 
