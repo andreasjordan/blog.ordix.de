@@ -4,7 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/dbatools-aufruf-von-invoke-dbaquery
 
-Stand: März 2021, geprüft mit SQL Server 2016 und dbatools 1.x · Aktualisiert: September 2026
+Erschienen: März 2021, geprüft mit SQL Server 2016 und dbatools 1.x · Aktualisiert: September 2026
 
 
 
@@ -342,5 +342,7 @@ Die Erstellung eines eigenen Objektes der Klasse `DbaInstance` hat vor allem dor
 ### Und wie schreibe ich meine Skripte?
 
 Ich verwende beides, jeder Weg hat seine Berechtigung. Bei einfachen, kurzen Skripten verwende ich direkt den passenden Befehl und übergebe als `SqlInstance` eine Zeichenkette. Bei komplexeren Skripten, bei denen ich mehrere Befehle gegen die gleichen Instanzen absetze und möglicherweise mehr Logging oder mehr Möglichkeiten der Fehleranalyse benötige, trenne ich die Verbindung zur Instanz gerne von der Ausführung der Befehle.
+
+Dieser Artikel zeigt, was beim Aufruf im Inneren passiert. Wer stattdessen nach praktischen Beispielen für die tägliche Arbeit sucht: In den dbatools-Discussions auf GitHub habe ich unter [Tips for working with Invoke-DbaQuery](https://github.com/dataplat/dbatools/discussions/7361) gezeigt, wie sich mehrteilige Skripte und Abfragen mit mehreren Ergebnismengen verarbeiten lassen — und warum `Get-Member` und `GetType()` dabei die wichtigsten Werkzeuge sind.
 
 [Zur englischen Version](https://blog.ordix.de/dbatools-a-simple-database-query-with-invoke-dbaquery)

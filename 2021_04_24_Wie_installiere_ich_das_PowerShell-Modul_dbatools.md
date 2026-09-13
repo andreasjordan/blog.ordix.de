@@ -4,7 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/installiere-powershell-modul-dbatools
 
-Stand: April 2021, geprüft mit Windows Server 2016 und Windows PowerShell 5.1 · Aktualisiert: September 2026
+Erschienen: April 2021, geprüft mit Windows Server 2016 und Windows PowerShell 5.1 · Aktualisiert: September 2026
 
 
 Regelmäßig werden im Kanal "[#dbatools](https://sqlcommunity.slack.com/#dbatools)" des Workspace "[SQL Server Community](https://sqlcommunity.slack.com/)" auf der Plattform [Slack](https://slack.com/intl/de-de/) Fragen nach der richtigen Installation des PowerShell-Moduls [dbatools](https://dbatools.io/) gestellt. Auf diese Frage gibt es verschiedene Antworten, viele davon sind in der [Dokumentation](https://dbatools.io/download/) beschrieben. Ich möchte hier beschreiben, wie ich die automatisierte Installation auf unseren virtuellen Schulungssystemen durchführe.
@@ -79,6 +79,8 @@ Install-Module -Name dbatools
 **Nachtrag (September 2026):** Ab PowerShell 7.4 liegt mit dem Modul Microsoft.PowerShell.PSResourceGet ein Nachfolger von PowerShellGet bei. Dort heißen die Befehle `Install-PSResource` und `Update-PSResource`, das Vertrauen zur PowerShell Gallery wird mit `Set-PSResourceRepository -Name PSGallery -Trusted` gesetzt — und die Einrichtung des NuGet-Providers entfällt ganz. Der hier beschriebene Weg gilt unverändert für Windows PowerShell 5.1, die Umgebung dieses Artikels.
 
 Das sind die Befehle, die bei uns bisher zuverlässig funktionieren und an unsere Umgebung angepasst sind. Wenn Ihre Umgebung andere Voraussetzungen hat, müssen Sie die Befehle entsprechend anpassen. Bei weiteren Fragen kommen Sie doch in den Kanal "[#dbatools](https://sqlcommunity.slack.com/#dbatools)" auf Slack, dort finden wir bestimmt auch für Ihr Problem eine Lösung.
+
+Für die spätere Aktualisierung genügt `Update-Module -Name dbatools`. Dabei bleiben allerdings alle bisherigen Versionen auf dem System liegen. Wie sich die neue Version holen und alle älteren in einem Zug entfernen lassen, habe ich in den dbatools-Discussions auf GitHub gezeigt: [Update dbatools and keeping only the latest version](https://github.com/dataplat/dbatools/discussions/7841).
 
 Nach der erfolgreichen Installation empfehle ich Ihnen dann meinen Artikel [dbatools: Wie fange ich nur an?](2021_04_25_dbatools_-_Wie_fange_ich_nur_an.md) mit ersten Beispielen zur Verwendung von dbatools.
 

@@ -4,7 +4,7 @@ Author: Andreas Jordan (anj@ordix.de)
 
 Published at: https://blog.ordix.de/how-do-i-install-the-powershell-module-dbatools
 
-Status: April 2021, tested with Windows Server 2016 and Windows PowerShell 5.1 · Updated: September 2026
+Published: April 2021, tested with Windows Server 2016 and Windows PowerShell 5.1 · Updated: September 2026
 
 
 
@@ -80,6 +80,8 @@ Install-Module -Name dbatools
 **Note (September 2026):** As of PowerShell 7.4, the module Microsoft.PowerShell.PSResourceGet ships as a successor to PowerShellGet. There the commands are called `Install-PSResource` and `Update-PSResource`, the PowerShell Gallery is trusted with `Set-PSResourceRepository -Name PSGallery -Trusted` — and setting up the NuGet provider is no longer needed at all. The approach described here applies unchanged to Windows PowerShell 5.1, the environment of this article.
 
 These are the commands that have worked reliably for us so far and are adapted to our environment. If your environment has different requirements, you will need to adjust the commands accordingly. If you have any further questions, please come to the channel "[#dbatools](https://sqlcommunity.slack.com/#dbatools)" on Slack, we will surely find a solution for your problem there.
+
+For updating later, `Update-Module -Name dbatools` is all it takes. All previous versions, however, remain on the system. How to get the new version and remove all older ones in one go is something I have shown in the dbatools discussions on GitHub: [Update dbatools and keeping only the latest version](https://github.com/dataplat/dbatools/discussions/7841).
 
 After the successful installation, I then recommend my article [dbatools: How do I get started?](2021_04_25_dbatools_-_How_do_I_get_started.md) with first examples on how to use dbatools.
 

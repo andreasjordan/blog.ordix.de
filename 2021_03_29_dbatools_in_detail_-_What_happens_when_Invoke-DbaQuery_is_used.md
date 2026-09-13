@@ -4,7 +4,7 @@ Author: Andreas Jordan (anj@ordix.de)
 
 Published at: https://blog.ordix.de/dbatools-a-simple-database-query-with-invoke-dbaquery
 
-Status: March 2021, tested with SQL Server 2016 and dbatools 1.x · Updated: September 2026
+Published: March 2021, tested with SQL Server 2016 and dbatools 1.x · Updated: September 2026
 
 
 
@@ -342,5 +342,7 @@ Creating a separate object of the `DbaInstance` class has advantages especially 
 ### And how do I write my scripts?
 
 I use both, each way has its justification. For simple, short scripts, I use the appropriate command directly and pass in a string as `SqlInstance`. For more complex scripts, where I am issuing multiple commands against the same instances and may need more logging or more error analysis capabilities, I like to separate the connection to the instance from the execution of the commands.
+
+This article shows what happens inside when the command is called. If you are looking for practical examples for daily work instead: in the dbatools discussions on GitHub, under [Tips for working with Invoke-DbaQuery](https://github.com/dataplat/dbatools/discussions/7361), I have shown how to process multi-part scripts and queries with more than one result set — and why `Get-Member` and `GetType()` are the most important tools for that.
 
 [Link to german version](https://blog.ordix.de/dbatools-aufruf-von-invoke-dbaquery)
