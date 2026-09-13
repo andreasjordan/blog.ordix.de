@@ -4,23 +4,28 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/dbatools-als-ersatz-fuer-den-sql-server-configuration-manager
 
-Die Kontrolle oder Anpassung der Netzwerkkonfiguration eines Microsoft SQL Servers ist für viele Administrator:innen immer noch ein Grund, sich per RDP auf den Server selbst zu verbinden und dort den SQL Server Configuration Manager zu starten. Aber dazu gibt es seit kurzem eine Alternative, denn ich habe dem PowerShell-Modul **dbatools** zwei neue Befehle spendiert.
+Stand: Juli 2021, geprüft mit SQL Server 2017 und dbatools 1.x
+Aktualisiert: September 2026
+
+Die Kontrolle oder Anpassung der Netzwerkkonfiguration eines Microsoft SQL Servers ist für viele Administrator:innen immer noch ein Grund, sich per RDP auf den Server selbst zu verbinden und dort den SQL Server Configuration Manager zu starten. Aber dazu gibt es seit 2021 eine Alternative, denn ich habe dem PowerShell-Modul **dbatools** zwei neue Befehle spendiert.
 
 ## Kleine Übersicht über die grafischen Oberflächen
 
-Da wäre zunächst das [SQL Server Management Studio](https://docs.microsoft.com/de-de/sql/relational-databases/sql-server-configuration-manager), das sicher hauptsächlich zur Administration verwendet wird. Es ist ein eigenständiges Programm, das auf genau dem Rechner installiert werden kann, von dem aus die Administration durchgeführt werden soll. Selbstverständlich sollte dies nicht der Server selbst sein, sondern ein zentraler Administrationsserver oder der Arbeitsplatzrechner des:der Administrators:in.
+Da wäre zunächst das [SQL Server Management Studio](https://learn.microsoft.com/de-de/ssms/), das sicher hauptsächlich zur Administration verwendet wird. Es ist ein eigenständiges Programm, das auf genau dem Rechner installiert werden kann, von dem aus die Administration durchgeführt werden soll. Selbstverständlich sollte dies nicht der Server selbst sein, sondern ein zentraler Administrationsserver oder der Arbeitsplatzrechner des:der Administrators:in.
 
-Zusätzlich gibt es noch den SQL Server Configuration Manager, dessen Eintrag im Startmenü von Windows man am schnellsten findet, wenn man nach dem roten Werkzeugkoffer Ausschau hält. Es handelt sich hierbei aber gar nicht um ein Programm, sondern lediglich um ein Snap-In für die MMC, die Microsoft Management Console. Genau hier liegt das Problem: Das Snap-In steht eben nur auf dem SQL Server selbst zur Verfügung.
+Zusätzlich gibt es noch den [SQL Server Configuration Manager](https://learn.microsoft.com/de-de/sql/tools/configuration-manager/sql-server-configuration-manager), dessen Eintrag im Startmenü von Windows man am schnellsten findet, wenn man nach dem roten Werkzeugkoffer Ausschau hält. Es handelt sich hierbei aber gar nicht um ein Programm, sondern lediglich um ein Snap-In für die MMC, die Microsoft Management Console. Genau hier liegt das Problem: Das Snap-In wird zusammen mit dem SQL Server installiert und steht daher in der Praxis nur auf dem SQL Server selbst zur Verfügung.
+
+**Nachtrag (September 2026):** In dieser Absolutheit stimmt der letzte Satz nicht. Microsoft beschreibt einen Weg, das Snap-In über die Computerverwaltung einer MMC auf einen anderen Rechner zu richten ([Dokumentation](https://learn.microsoft.com/de-de/sql/database-engine/configure-windows/scm-services-connect-to-another-computer)). Der Weg ist umständlich, und Microsoft weist ausdrücklich darauf hin, dass sich dabei nicht alle Aktionen ausführen lassen. Auf dem Rechner, von dem aus verbunden wird, muss das Snap-In außerdem vorhanden sein.
 
 ## WMI – Windows Management Instrumentation
 
 Der SQL Server Configuration Manager nutzt das Windows Management Instrumentation, kurz WMI, zur Kommunikation mit dem Betriebssystem und damit zur Anzeige und Aktualisierung der Informationen.
 
-Microsoft stellt in der Datei *Microsoft.SqlServer.SqlWmiManagement.dll* die .NET-Klasse *Microsoft.SqlServer.Management.Smo.Wmi.ManagedComputer* zur Verfügung, die sehr einfach auch innerhalb von PowerShell dazu verwendet werden kann, um die Aufgaben des SQL Server Configuration Managers zu übernehmen. Ich habe dazu [hier](https://github.com/sqlcollaborative/dbatools/discussions/7362) den notwendigen Code erläutert.
+Microsoft stellt in der Datei *Microsoft.SqlServer.SqlWmiManagement.dll* die .NET-Klasse *Microsoft.SqlServer.Management.Smo.Wmi.ManagedComputer* zur Verfügung, die sehr einfach auch innerhalb von PowerShell dazu verwendet werden kann, um die Aufgaben des SQL Server Configuration Managers zu übernehmen. Ich habe dazu [hier](https://github.com/dataplat/dbatools/discussions/7362) den notwendigen Code erläutert.
 
 ## Get-DbaNetworkConfiguration zur Anzeige des aktuellen Zustands
 
-Damit es für die User des PowerShell-Moduls dbatools noch einfacher ist, habe ich dort vor kurzem den Befehl *Get-DbaNetworkConfiguration* ergänzt, der einen Großteil der im Configuration Manager dargestellten Informationen über die .NET-Klasse ausliest und als PowerShell-Objekt zurückgibt.
+Damit es für die User des PowerShell-Moduls dbatools noch einfacher ist, habe ich dort im Jahr 2021 den Befehl *Get-DbaNetworkConfiguration* ergänzt, der einen Großteil der im Configuration Manager dargestellten Informationen über die .NET-Klasse ausliest und als PowerShell-Objekt zurückgibt.
 
 ```powershell
 PS C:\> Get-DbaNetworkConfiguration -SqlInstance SRV1\SQL2017
@@ -42,6 +47,8 @@ Wie auch im Configuration Manager hat die Rückgabe eine geschachtelte Struktur,
 
 Wenn nur Teilinformationen benötigt werden, so kann die Ausgabe des Befehls mit Hilfe des Parameters *OutputType* angepasst werden. Dabei stehen neben der Voreinstellung Full noch die Optionen *ServerProtocols, TcpIpProperties* und *TcpIpAddresses* zur Verfügung.
 
+**Nachtrag (September 2026):** Hinzugekommen ist die Option *Certificate*, die das für die Verschlüsselung hinterlegte Zertifikat der Instanz ausliest. Worauf beim Einsatz von Zertifikaten zu achten ist, beschreibe ich in meinem Artikel [Was beim Einsatz von Zertifikaten zu beachten ist](https://blog.ordix.de/was-beim-einsatz-von-zertifikaten-zu-beachten-ist-sql-server).
+
 ```powershell
 PS C:\> Get-DbaNetworkConfiguration -SqlInstance SRV1\SQL2017 -OutputType ServerProtocols
 
@@ -53,7 +60,7 @@ NamedPipesEnabled   : False
 TcpIpEnabled        : True
 ```
 
-Die Option *ServerProtocols* gibt dabei nur für jedes der drei unterstützen Protokolle an, ob es aktiviert (*True*) oder deaktiviert (*False*) ist.
+Die Option *ServerProtocols* gibt dabei nur für jedes der drei unterstützten Protokolle an, ob es aktiviert (*True*) oder deaktiviert (*False*) ist.
 
 ```powershell
 PS C:\> Get-DbaNetworkConfiguration -SqlInstance SRV1\SQL2017 -OutputType TcpIpProperties
@@ -83,7 +90,7 @@ Die Option *TcpIpAddresses* liefert Informationen zu den verwendeten IP-Adressen
 
 ## Set-DbaNetworkConfiguration zur Anpassung der Konfiguration
 
-Zur komfortablen Änderung der Netzwerkkonfiguration steht der Befehl *Set-DbaNetworkConfiguration* zur Verfügung. Dieser bietet zum einen die Möglichkeit, eine Struktur mit allen Konfigurationseinstellungen entgegenzunehmen, wie sie der Befehl *Get-DbaNetworkConfiguration* liefert. Dazu möchte ich an dieser Stelle nur auf das [Beispiel in der Dokumentation](https://docs.dbatools.io/Set-DbaNetworkConfiguration) verweisen. Zum anderen stehen die Parameter *EnableProtocol* und *DisableProtocol* sowie *DynamicPortForIPAll* und *StaticPortForIPAll* zur Verfügung, die ich im Folgenden vorstellen möchte.
+Zur komfortablen Änderung der Netzwerkkonfiguration steht der Befehl *Set-DbaNetworkConfiguration* zur Verfügung. Dieser bietet zum einen die Möglichkeit, eine Struktur mit allen Konfigurationseinstellungen entgegenzunehmen, wie sie der Befehl *Get-DbaNetworkConfiguration* liefert. Dazu möchte ich an dieser Stelle nur auf das [Beispiel in der Dokumentation](https://docs.dbatools.io/Set-DbaNetworkConfiguration) verweisen. Zum anderen stehen die Parameter *EnableProtocol* und *DisableProtocol* sowie *DynamicPortForIPAll* und *StaticPortForIPAll* zur Verfügung, die ich im Folgenden vorstellen möchte. (Nachtrag September 2026: Inzwischen gibt es zusätzlich den Parameter *IpAddress*, mit dem die Konfiguration auf einzelne IP-Adressen eingeschränkt werden kann.)
 
 ```powershell
 PS C:\> Set-DbaNetworkConfiguration -SqlInstance SRV1\SQL2017 -DisableProtocol SharedMemory
@@ -122,8 +129,10 @@ Der SQL Server Configuration Manager wird natürlich nicht nur zur Verwaltung de
 - [Restart-DbaService](https://docs.dbatools.io/Restart-DbaService)
 - [Update-DbaServiceAccount](https://docs.dbatools.io/Update-DbaServiceAccount)
 - [Get-DbaStartupParameter](https://docs.dbatools.io/Get-DbaStartupParameter)
-- [Set-DbaStartupParameter](https://docs.dbatools.io/Get-DbaStartupParameter)
+- [Set-DbaStartupParameter](https://docs.dbatools.io/Set-DbaStartupParameter)
 
 ## Falls etwas fehlt...
 
-Falls Sie noch weitere Funktionalitäten des SQL Server Configuration Managers in den dbatools vermissen, so sprechen Sie uns gerne an. Erstellen Sie dazu entweder ein [Feature Request auf GitHub](https://github.com/sqlcollaborative/dbatools/issues) oder schreiben Sie uns einfach eine E-Mail: [info@ordix.de](mailto:info@ordix.de)
+Falls Sie noch weitere Funktionalitäten des SQL Server Configuration Managers in den dbatools vermissen, so sprechen Sie uns gerne an. Erstellen Sie dazu entweder ein [Feature Request auf GitHub](https://github.com/dataplat/dbatools/issues) oder schreiben Sie uns einfach eine E-Mail: [info@ordix.de](mailto:info@ordix.de)
+
+[Zur englischen Version](https://blog.ordix.de/dbatools-as-a-replacement-for-sql-server-configuration-manager)

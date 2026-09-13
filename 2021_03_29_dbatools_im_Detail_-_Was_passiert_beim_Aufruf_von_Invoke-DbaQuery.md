@@ -4,11 +4,14 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/dbatools-aufruf-von-invoke-dbaquery
 
+Stand: März 2021, geprüft mit SQL Server 2016 und dbatools 1.x 
+Aktualisiert: September 2026
+
 
 
 In diesem Artikel möchte ich Sie mitnehmen und einen Blick hinter die Kulissen des PowerShell-Moduls dbatools werfen, das ich sehr gerne für die Arbeit mit dem Microsoft SQL Server einsetze.
 
-Ausgangspunkt soll eine einfache Abfrage auf eine Tabelle sein, die nur aus einer einzige Zeile Code besteht:
+Ausgangspunkt soll eine einfache Abfrage auf eine Tabelle sein, die nur aus einer einzigen Zeile Code besteht:
 
 ```powershell
 Invoke-DbaQuery -SqlInstance 'SRV1\SQL2016' -Query 'SELECT * FROM test01.dbo.testdata'
@@ -35,7 +38,7 @@ $number.GetType().Name  # Int64
 
 $number = [Int64]12
 $number.GetType().Name  # Int64
-# Die Angebe "12" wurde in den Datentyp Int64 umgewandelt und dann gespeichert, daher hat $number jetzt auch diesen Datentyp.
+# Die Angabe "12" wurde in den Datentyp Int64 umgewandelt und dann gespeichert, daher hat $number jetzt auch diesen Datentyp.
 
 $number = 12
 $number.GetType().Name  # Int32
@@ -86,7 +89,7 @@ $now | Get-Member
 # Die Attribute werden hier "Property" genannt. Die Ausgabe ist sehr lang und daher hier im Artikel nicht angegeben.
 ```
 
-Wenn wir so ein Objekt mit einem Zeitpunkt nicht über einen Befehl wie `Get-Date` erstellen wollen, müssen wir noch über Konstruktoren sprechen. Das sind Methoden der Klasse, die ein Objekt erstellen und es dabei auch gleich nach unseren Wünschen konfigurieren. Die Liste der Konstruktoren für den Datentypen DateTime findet sich in der [Dokumentation](https://docs.microsoft.com/de-de/dotnet/api/system.datetime.-ctor) bei Microsoft. Es gibt sehr viele Konstruktoren mit unterschiedlichen Parametern, hier ein Beispiel:
+Wenn wir so ein Objekt mit einem Zeitpunkt nicht über einen Befehl wie `Get-Date` erstellen wollen, müssen wir noch über Konstruktoren sprechen. Das sind Methoden der Klasse, die ein Objekt erstellen und es dabei auch gleich nach unseren Wünschen konfigurieren. Die Liste der Konstruktoren für den Datentypen DateTime findet sich in der [Dokumentation](https://learn.microsoft.com/de-de/dotnet/api/system.datetime.-ctor) bei Microsoft. Es gibt sehr viele Konstruktoren mit unterschiedlichen Parametern, hier ein Beispiel:
 
 ```powershell
 $oneday = [DateTime]::new(2020, 12, 24)
@@ -111,7 +114,9 @@ Ich bin generell ein Freund davon, die benötigten Module gleich zu Beginn eines
 Import-Module -Name dbatools
 ```
 
-Der zentrale Datentyp zur Speicherung von Informationen über eine SQL Server-Instanz hat den Namen DbaInstanceParameter sowie den etwas kürzeren Alias DbaInstance, den ich im Folgenden verwenden werde. Wer ein Blick auf den Quellcode dieser in C# geschriebenen Klasse werfen möchte, wird [hier auf GitHub](https://github.com/sqlcollaborative/dbatools/blob/development/bin/projects/dbatools/dbatools/Parameter/DbaInstanceParameter.cs) fündig.
+Der zentrale Datentyp zur Speicherung von Informationen über eine SQL Server-Instanz hat den Namen DbaInstanceParameter sowie den etwas kürzeren Alias DbaInstance, den ich im Folgenden verwenden werde. Wer einen Blick auf den Quellcode dieser in C# geschriebenen Klasse werfen möchte, wird [hier auf GitHub](https://github.com/dataplat/dbatools.library/blob/main/project/dbatools/Parameter/DbaInstanceParameter.Constructors.cs) fündig.
+
+**Nachtrag (September 2026):** Der ursprünglich hier genannte Link zeigte in das dbatools-Repository der Organisation sqlcollaborative und läuft heute ins Leere. Mit dbatools 2.0 ist die in C# geschriebene Bibliothek in ein eigenes Projekt gewandert: `dataplat/dbatools.library`. Die Klasse ist dort außerdem auf mehrere partielle Dateien im Verzeichnis `project/dbatools/Parameter` aufgeteilt; die Konstruktoren stehen in `DbaInstanceParameter.Constructors.cs`, worauf der Link oben jetzt zeigt.
 
 Dort finden sich dann auch die verschiedenen Konstruktoren, die jeweils ein Objekt der folgenden Typen entgegen nehmen (die Kommentare sind aus dem Quellcode übernommen):
 
@@ -119,11 +124,11 @@ Dort finden sich dann auch die verschiedenen Konstruktoren, die jeweils ein Obje
 - IPAddress (Creates a DBA Instance Parameter from an IPAddress)
 - PingReply (Creates a DBA Instance Parameter from the reply to a ping)
 - IPHostEntry (Creates a DBA Instance Parameter from the result of a dns resolution)
-- System.Data.SqlClient.SqlConnection (Creates a DBA Instance Parameter from an established SQL Connection)
+- Microsoft.Data.SqlClient.SqlConnection (Creates a DBA Instance Parameter from an established SQL Connection)
 - Discovery.DbaInstanceReport (Accept and understand discovery reports)
 - object (Creates a DBA Instance parameter from any object)
 
-Die Angabe "any object" im letzten Punkt ist dabei nicht ganz korrekt, konkret werden nur Objekte der folgenden Klassen akzeptiert:
+Der fünfte Punkt lautete 2021 noch `System.Data.SqlClient.SqlConnection`; mit dbatools 2.0 ist der Wechsel auf `Microsoft.Data.SqlClient` erfolgt. Die Angabe "any object" im letzten Punkt ist dabei nicht ganz korrekt, konkret werden nur Objekte der folgenden Klassen akzeptiert:
 
 - microsoft.sqlserver.management.smo.server
 - microsoft.sqlserver.management.smo.linkedserver
@@ -217,9 +222,9 @@ Das Attribut `Name` enthält dabei das Attribut `FullSmoName` aus meinem Objekt 
 $server.GetType().FullName  # Microsoft.SqlServer.Management.Smo.Server
 ```
 
-Die Methode `Name` würde hier nur "Server" ausgeben, daher verwende ich hier die Methode `FullName`.
+Das Attribut `Name` würde hier nur "Server" ausgeben, daher verwende ich hier das Attribut `FullName`.
 
-Wir haben es hier also mit einem offiziellen, von Microsoft bereitgestellten Datentypen bzw. einer offiziellen Klasse zu tun, die Dokumentation findet sich [hier](https://docs.microsoft.com/en-us/dotnet/api/microsoft.sqlserver.management.smo.server). Dahinter verbirgt sich "die komplette Instanz", über die verschiedenen Attribute und Methoden ist ein Zugriff auf fast alle Eigenschaften der Instanz sowie der angeschlossenen Datenbanken möglich. Einfache Abfragen sind bereits über die Methode `Query` möglich:
+Wir haben es hier also mit einem offiziellen, von Microsoft bereitgestellten Datentypen bzw. einer offiziellen Klasse zu tun, die Dokumentation findet sich [hier](https://learn.microsoft.com/de-de/dotnet/api/microsoft.sqlserver.management.smo.server). Dahinter verbirgt sich "die komplette Instanz", über die verschiedenen Attribute und Methoden ist ein Zugriff auf fast alle Eigenschaften der Instanz sowie der angeschlossenen Datenbanken möglich. Einfache Abfragen sind bereits über die Methode `Query` möglich:
 
 ```powershell
 $server.Query('SELECT @@SPID AS ServerProcessID')
@@ -311,12 +316,12 @@ $server1.Equals($server2)   # True
 
 Wir haben dem Befehl `Connect-DbaInstance` als Wert für den Parameter `SqlInstance` nicht eine Zeichenkette oder ein Objekt der Klasse `DbaInstance` gegeben, sondern ein Objekt der Klasse `Microsoft.SqlServer.Management.Smo.Server`. Dieses Objekt repräsentiert bereits eine verbundene SQL Server-Instanz, die Angabe `SqlCredential` ist daher nicht notwendig. Denn in diesem Fall werden die (meisten) weiteren Parameter gar nicht beachtet und einfach nur das übergebene Objekt wieder zurückgegeben. Das haben wir mit `.Equals` überprüft, die verschiedenen Variablen verweisen alle auf ein und dasselbe Objekt.
 
-Daher ist es möglich, die Verbindung zu der in einem Skript benötigen SQL Server-Instanz einmal zu Beginn des Skriptes herzustellen und dann immer wieder zu verwenden. Der Parameter `SqlCredential` ist dann auch nur beim Aufruf von `Connect-DbaInstance` notwendig und nicht bei den weiteren Befehlen, was die Lesbarkeit des Skriptes erhöhen kann.
+Daher ist es möglich, die Verbindung zu der in einem Skript benötigten SQL Server-Instanz einmal zu Beginn des Skriptes herzustellen und dann immer wieder zu verwenden. Der Parameter `SqlCredential` ist dann auch nur beim Aufruf von `Connect-DbaInstance` notwendig und nicht bei den weiteren Befehlen, was die Lesbarkeit des Skriptes erhöhen kann.
 
 Damit kann diese Zeile
 
 ```powershell
-Invoke-DbaQuery -SqlInstance 'SRV1\SQL2016' -Query 'SELECT * FROM dbo.testdata'
+Invoke-DbaQuery -SqlInstance 'SRV1\SQL2016' -Query 'SELECT * FROM test01.dbo.testdata'
 ```
 
 auch so geschrieben werden:
@@ -324,11 +329,11 @@ auch so geschrieben werden:
 ```powershell
 [DbaInstance]$myInstance = 'SRV1\SQL2016'
 $myServer = Connect-DbaInstance -SqlInstance $myInstance
-Invoke-DbaQuery -SqlInstance $myServer -Query 'SELECT * FROM dbo.testdata'
+Invoke-DbaQuery -SqlInstance $myServer -Query 'SELECT * FROM test01.dbo.testdata'
 ```
 
 Die erste Zeile wandelt die Zeichenkette in ein Objekt der Klasse `DbaInstance` um.
-Die zweite Zeile verwendet dieses Objekt um eine Verbindung mit der SQL Server-Instanz herzustellen und gibt ein Objekt der Klasse `Microsoft.SqlServer.Management.Smo.Server` zurück.
+Die zweite Zeile verwendet dieses Objekt, um eine Verbindung mit der SQL Server-Instanz herzustellen und gibt ein Objekt der Klasse `Microsoft.SqlServer.Management.Smo.Server` zurück.
 Die dritte Zeile verwendet dieses Objekt, um die Abfrage auf der SQL Server-Instanz auszuführen und liefert die entsprechenden Datenzeilen zurück.
 
 Die Erstellung eines eigenen Objektes der Klasse `DbaInstance` hat vor allem dort Vorteile, wo im Laufe des Skriptes auf die einzelnen Elemente des Objektes, also beispielsweise den Computernamen oder den Port, zugegriffen wird. Auch das Attribut `IsLocalHost` kann sehr nützlich sein, es ist nur in der Klasse `DbaInstance` aber nicht in der Klasse `Microsoft.SqlServer.Management.Smo.Server` enthalten.
@@ -338,3 +343,5 @@ Die Erstellung eines eigenen Objektes der Klasse `DbaInstance` hat vor allem dor
 ### Und wie schreibe ich meine Skripte?
 
 Ich verwende beides, jeder Weg hat seine Berechtigung. Bei einfachen, kurzen Skripten verwende ich direkt den passenden Befehl und übergebe als `SqlInstance` eine Zeichenkette. Bei komplexeren Skripten, bei denen ich mehrere Befehle gegen die gleichen Instanzen absetze und möglicherweise mehr Logging oder mehr Möglichkeiten der Fehleranalyse benötige, trenne ich die Verbindung zur Instanz gerne von der Ausführung der Befehle.
+
+[Zur englischen Version](https://blog.ordix.de/dbatools-a-simple-database-query-with-invoke-dbaquery)

@@ -4,6 +4,9 @@ Author: Andreas Jordan (anj@ordix.de)
 
 Published at: https://blog.ordix.de/dbatools-a-simple-database-query-with-invoke-dbaquery
 
+Status: March 2021, tested with SQL Server 2016 and dbatools 1.x 
+Updated: September 2026
+
 
 
 In this article I would like to take you behind the scenes of the PowerShell module dbatools, which I love to use for working with Microsoft SQL Server.
@@ -86,7 +89,7 @@ $now | Get-Member
 # The attributes are called "property" here. The output is very long and therefore not given here in the article.
 ```
 
-If we don't want to create such an object with a time via a command like `Get-Date`, we still have to talk about constructors. These are methods of the class that create an object and at the same time configure it according to our wishes. The list of constructors for the DateTime data type can be found in the [documentation](https://docs.microsoft.com/en-us/dotnet/api/system.datetime.-ctor) at Microsoft. There are many constructors with different parameters, here is an example:
+If we don't want to create such an object with a time via a command like `Get-Date`, we still have to talk about constructors. These are methods of the class that create an object and at the same time configure it according to our wishes. The list of constructors for the DateTime data type can be found in the [documentation](https://learn.microsoft.com/en-us/dotnet/api/system.datetime.-ctor) at Microsoft. There are many constructors with different parameters, here is an example:
 
 ```powershell
 $oneday = [DateTime]::new(2020, 12, 24)
@@ -111,7 +114,9 @@ I am generally a friend of loading the required modules right at the beginning o
 Import-Module -Name dbatools
 ```
 
-The central data type for storing information about a SQL Server instance has the name DbaInstanceParameter as well as the somewhat shorter alias DbaInstance, which I will use in the following. If you want to have a look at the source code of this class written in C#, you will find it [here on GitHub](https://github.com/sqlcollaborative/dbatools/blob/development/bin/projects/dbatools/dbatools/Parameter/DbaInstanceParameter.cs).
+The central data type for storing information about a SQL Server instance has the name DbaInstanceParameter as well as the somewhat shorter alias DbaInstance, which I will use in the following. If you want to have a look at the source code of this class written in C#, you will find it [here on GitHub](https://github.com/dataplat/dbatools.library/blob/main/project/dbatools/Parameter/DbaInstanceParameter.Constructors.cs).
+
+**Note (September 2026):** The link originally given here pointed into the dbatools repository of the sqlcollaborative organization and now leads nowhere. With dbatools 2.0 the library written in C# moved into a project of its own: `dataplat/dbatools.library`. The class is also split across several partial files in the directory `project/dbatools/Parameter` there; the constructors are in `DbaInstanceParameter.Constructors.cs`, which is what the link above now points to.
 
 There you will also find the various constructors, each of which accepts an object of the following types (the comments are taken from the source code):
 
@@ -119,11 +124,11 @@ There you will also find the various constructors, each of which accepts an obje
 - IPAddress (Creates a DBA Instance Parameter from an IPAddress)
 - PingReply (Creates a DBA Instance Parameter from the reply to a ping)
 - IPHostEntry (Creates a DBA Instance Parameter from the result of a dns resolution)
-- System.Data.SqlClient.SqlConnection (Creates a DBA Instance Parameter from an established SQL Connection)
+- Microsoft.Data.SqlClient.SqlConnection (Creates a DBA Instance Parameter from an established SQL Connection)
 - Discovery.DbaInstanceReport (Accept and understand discovery reports)
 - object (Creates a DBA Instance parameter from any object)
 
-The specification "any object" in the last point is not quite correct, concretely only objects of the following classes are accepted:
+In 2021 the fifth point still read `System.Data.SqlClient.SqlConnection`; the move to `Microsoft.Data.SqlClient` came with dbatools 2.0. The specification "any object" in the last point is not quite correct, concretely only objects of the following classes are accepted:
 
 - microsoft.sqlserver.management.smo.server
 - microsoft.sqlserver.management.smo.linkedserver
@@ -217,9 +222,9 @@ The attribute `Name` contains the attribute `FullSmoName` from my object `$SqlIn
 $server.GetType().FullName  # Microsoft.SqlServer.Management.Smo.Server
 ```
 
-The method `Name` would only output "Server" here, so I use the method `FullName` here.
+The attribute `Name` would only output "Server" here, so I use the attribute `FullName` here.
 
-So we are dealing with an official data type or class provided by Microsoft, the documentation can be found [here](https://docs.microsoft.com/en-us/dotnet/api/microsoft.sqlserver.management.smo.server). Behind it hides "the complete instance", over the different attributes and methods an access is possible to almost all properties of the instance as well as the attached databases. Simple queries are already possible via the `Query` method:
+So we are dealing with an official data type or class provided by Microsoft, the documentation can be found [here](https://learn.microsoft.com/en-us/dotnet/api/microsoft.sqlserver.management.smo.server). Behind it is "the complete instance": through its attributes and methods you can reach almost all properties of the instance as well as of the databases attached to it. Simple queries are already possible via the `Query` method:
 
 ```powershell
 $server.Query('SELECT @@SPID AS ServerProcessID')
@@ -309,14 +314,14 @@ $server2.Equals($myServer)  # True
 $server1.Equals($server2)   # True
 ```
 
-We have given the `Connect-DbaInstance` command as a value for the `SqlInstance` parameter not a string or an object of the `DbaInstance` class, but an object of the `Microsoft.SqlServer.Management.Smo.Server` class. This object already represents a connected SQL Server instance, so the `SqlCredential` specification is not necessary. Because in this case the (most) other parameters are not considered at all and just the passed object is returned. We checked this with `.Equals`, the different variables all refer to one and the same object.
+We have given the `Connect-DbaInstance` command as a value for the `SqlInstance` parameter not a string or an object of the `DbaInstance` class, but an object of the `Microsoft.SqlServer.Management.Smo.Server` class. This object already represents a connected SQL Server instance, so the `SqlCredential` specification is not necessary. In this case most of the other parameters are not considered at all and the object that was passed in is simply returned. We checked this with `.Equals`, the different variables all refer to one and the same object.
 
 Therefore it is possible to connect to the SQL Server instance needed in a script once at the beginning of the script and then use it again and again. The parameter `SqlCredential` is then also only necessary when calling `Connect-DbaInstance` and not for the further commands, which can increase the readability of the script.
 
 So this line
 
 ```powershell
-Invoke-DbaQuery -SqlInstance 'SRV1\SQL2016' -Query 'SELECT * FROM dbo.testdata'
+Invoke-DbaQuery -SqlInstance 'SRV1\SQL2016' -Query 'SELECT * FROM test01.dbo.testdata'
 ```
 
 can also be written like this:
@@ -324,7 +329,7 @@ can also be written like this:
 ```powershell
 [DbaInstance]$myInstance = 'SRV1\SQL2016'
 $myServer = Connect-DbaInstance -SqlInstance $myInstance
-Invoke-DbaQuery -SqlInstance $myServer -Query 'SELECT * FROM dbo.testdata'
+Invoke-DbaQuery -SqlInstance $myServer -Query 'SELECT * FROM test01.dbo.testdata'
 ```
 
 The first line converts the string into an object of class `DbaInstance`.
@@ -338,3 +343,5 @@ Creating a separate object of the `DbaInstance` class has advantages especially 
 ### And how do I write my scripts?
 
 I use both, each way has its justification. For simple, short scripts, I use the appropriate command directly and pass in a string as `SqlInstance`. For more complex scripts, where I am issuing multiple commands against the same instances and may need more logging or more error analysis capabilities, I like to separate the connection to the instance from the execution of the commands.
+
+[Link to german version](https://blog.ordix.de/dbatools-aufruf-von-invoke-dbaquery)
