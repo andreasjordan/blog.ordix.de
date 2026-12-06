@@ -95,6 +95,9 @@ Und plötzlich startet der SQL Server nicht mehr – Was beim Einsatz von Zertif
 Mit drei Abfragen zum fehlenden Index – Performance Tuning beim Microsoft SQL Server  
 [GitHub](2026_02_05_Performance_Tuning_beim_Microsoft_SQL_Server.md) / [blog.ordix.de](https://blog.ordix.de/performance-tuning-beim-microsoft-sql-server)
 
+DataRow, DataTable oder PSObject? – Was Invoke-DbaQuery mit dem Parameter -As zurückgibt  
+[GitHub](2026_09_28_DataRow_DataTable_oder_PSObject_-_Was_Invoke-DbaQuery_mit_dem_Parameter_-As_zurückgibt.md) / [blog.ordix.de](https://blog.ordix.de/datarow-datatable-oder-psobject)
+
 
 ### Blog posts in english:
 
@@ -154,3 +157,6 @@ I don't want to know the password – Using group Managed Service Accounts for M
 
 Execute PowerShell scripts as SYSTEM  
 [GitHub](2023_08_02_Execute_PowerShell_scripts_as_SYSTEM.md) / [blog.ordix.de](https://blog.ordix.de/execute-powershell-scripts-as-system-eng)
+
+DataRow, DataTable or PSObject? – What Invoke-DbaQuery returns with the -As parameter  
+[GitHub](2026_09_28_DataRow_DataTable_or_PSObject_-_What_Invoke-DbaQuery_returns_with_the_-As_parameter.md) / [blog.ordix.de](https://blog.ordix.de/datarow-datatable-or-psobject-eng)
