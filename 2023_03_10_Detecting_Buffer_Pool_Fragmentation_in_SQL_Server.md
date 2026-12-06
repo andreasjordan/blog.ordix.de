@@ -4,6 +4,8 @@ Author: Andreas Jordan (anj@ordix.de)
 
 Published at: https://blog.ordix.de/buffer-pool-fragmentation-sql-server
 
+Published: March 2023, tested with SQL Server 2019 · Updated: November 2026
+
 In database systems, the size of the main memory has a significant impact on performance. The goal is to keep as much relevant data as possible in the memory. Due to the structure of the memory, it can happen that part of the memory contains "air" in a figurative sense that could be used much more sensibly.
 
 Fortunately, Microsoft SQL Server provides a good source for tracking down this waste of space that provides a good basis for responding to this problem in a constructive way. But so far it is used far too rarely, and I would like to change that.
@@ -24,7 +26,7 @@ External fragmentation is almost exclusively caused by page splits. These are ne
 
 The focus on external fragmentation comes from a time when data was stored on spinning disks and a moving arm took some time to move to the appropriate location. Back then, it was important and advisable to store data as close to each other as possible so that it could be accessed as quickly as possible.
 
-With modern storage systems, external fragmentation only affects performance to a relevant degree in very rare cases. Unfortunately, the value of the "avg_fragmentation_in_percent" column in the "[sys.dm_db_index_physical_stats](https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/sys-dm-db-index-physical-stats-transact-sql)" system function, which is frequently used for analysis, only refers to external fragmentation. Defragmentation based on this value is therefore not necessary in many cases and creates effort without generating relevant benefits. Since most of the tools used for defragmentation only consider this value, their use should definitely be critically questioned in my opinion.
+With modern storage systems, external fragmentation only affects performance to a relevant degree in very rare cases. Unfortunately, the value of the "avg_fragmentation_in_percent" column in the "[sys.dm_db_index_physical_stats](https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-objects/sys-dm-db-index-physical-stats-transact-sql)" system function, which is frequently used for analysis, only refers to external fragmentation. Defragmentation based on this value is therefore not necessary in many cases and creates effort without generating relevant benefits. Since most of the tools used for defragmentation only consider this value, their use should definitely be critically questioned in my opinion.
 
 ## Internal fragmentation is relevant: The "air" must yield!
 
@@ -34,7 +36,7 @@ This type of fragmentation also occurs because of the page splits already mentio
 
 The **focus** should therefore be primarily on internal fragmentation. This value is also provided by the addressed system function. The name of the column is "avg_page_space_used_in_percent". However, the mode "SAMPLED" or "DETAILED" must be used for this. Unfortunately, this leads to more pages having to be loaded into the main memory for analysis than is necessary in the "LIMITED" mode. Above all, pages are only loaded for analysis that are not currently needed by the application. Thus, the really needed pages are displaced from the main memory by this process. Especially for a regular analysis, this is not suitable from my point of view.
 
-As an alternative, I recommend the system view "[sys.dm_os_buffer_descriptors](https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/sys-dm-os-buffer-descriptors-transact-sql?view=sql-server-ver16)", which supplies for each page in the main memory a line with information from the header of this page. Among other things, the column "free_space_in_bytes" specifies the free space needed for the analysis. We therefore only access the main memory and take only these pages into consideration, which are currently relevant for the application or were at least some time ago. So, we do not look at the "air" on the disk, but at the "air" already in the main memory.
+As an alternative, I recommend the system view "[sys.dm_os_buffer_descriptors](https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-objects/sys-dm-os-buffer-descriptors-transact-sql)", which supplies for each page in the main memory a line with information from the header of this page. Among other things, the column "free_space_in_bytes" specifies the free space needed for the analysis. We therefore only access the main memory and take only these pages into consideration, which are currently relevant for the application or were at least some time ago. So, we do not look at the "air" on the disk, but at the "air" already in the main memory.
 
 ## Analysis of the entire instance
 
@@ -42,7 +44,7 @@ The mentioned system view can be used in two ways: Globally for the entire insta
 
 The following queries should show you some possibilities for analysis. Filtering and sorting of the queries must be adapted depending on the concrete question and situation.
 
-The first query gives us information about all databases. It provides us an overview of the number of pages used, the amount of space used and the available free space („air").
+The first query gives us information about all user databases. It provides us an overview of the number of pages used, the amount of space used and the available free space ("air").
 
 ```sql
 SELECT database_id
@@ -87,7 +89,7 @@ SELECT database_id
         , database_name
         , page_type_and_level
 HAVING SUM(free_space_in_bytes)/1024/1024 > 100
- ORDER BY SUM(CAST(free_space_in_bytes AS bigint)) DESC;
+ ORDER BY SUM(free_space_in_bytes) DESC;
 
 ```
 
@@ -146,6 +148,8 @@ The first glance should be at the "mb_free" column. Reorganization or rebuilding
 If you need support in interpreting the values, we will be happy to help you. Please feel free to contact us.
 
 More queries like this can be found in my [repository](https://github.com/andreasjordan/demos/blob/master/SQLServer/Fragmentation.sql) on GitHub.
+
+A second look at the performance of an instance — this time starting from a concrete incident and ending with a missing index — is available in the article “[Three queries to find the missing index](https://blog.ordix.de/performance-tuning-beim-microsoft-sql-server)” (in German).
 
 ## Summary
 

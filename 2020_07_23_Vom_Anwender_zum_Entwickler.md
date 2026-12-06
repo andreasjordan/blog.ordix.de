@@ -41,7 +41,7 @@ Mit der im Juli 2020 erschienenen Version 1.0.114 von dbatools sind jetzt tatsä
 
 Damit kann ich auch die geplante Artikelserie zur Einrichtung von Always On Verfügbarkeitsgruppen mit PowerShell und dbatools weiter verfolgen.
 
-**Nachtrag (September 2026):** Die Serie ist im Januar 2021 in vier Teilen erschienen und beschreibt den Weg vom leeren Hostsystem bis zur laufenden Verfügbarkeitsgruppe: [Teil 1: Die Umgebung](https://blog.ordix.de/microsoft-sql-server-einrichten-einer-always-on-verfuegbarkeitsgruppe-mit-powershell-teil-1).
+**Nachtrag (September 2026):** Die Serie ist im Januar 2021 in vier Teilen erschienen und beschreibt den Weg vom leeren Hostsystem bis zur laufenden Verfügbarkeitsgruppe: „[Teil 1: Die Umgebung](https://blog.ordix.de/microsoft-sql-server-einrichten-einer-always-on-verfuegbarkeitsgruppe-mit-powershell-teil-1)“.
 
 
 ### Diskussionen rund um den Globus

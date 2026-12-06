@@ -4,15 +4,19 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/performance-tuning-beim-microsoft-sql-server
 
+Erschienen: Februar 2026, Datensammlung mit sp_BlitzFirst aus dem First Responder Kit · Aktualisiert: November 2026
+
 Für eine halbe Stunde war die CPU des Datenbank-Servers bei 100 Prozent. Mehr Informationen hat der Kunde nicht, ist aber trotzdem an der Ursache und vor allem einer nachhaltigen Lösung des Problems interessiert.
 
 ## Voraussetzungen
 
 Dass ich dem Kunden überhaupt kurzfristig helfen konnte, lag vor allem daran, dass wir wenige Wochen zuvor eine entsprechende Datensammlung eingerichtet hatten.
 
-Alle 15 Minuten werden mit Hilfe der Prozedur `sp_BlitzFirst` aus dem First Responder Kit von Brent Ozar relevante Informationen in eine eigene Datenbank geschrieben. Nutzer von Oracle aktivieren dazu AWR oder Statspack. Nutzer des SQL Servers sind eben auf zusätzliche Software angewiesen.
+Alle 15 Minuten werden mit Hilfe der Prozedur `sp_BlitzFirst` aus dem First Responder Kit von Brent Ozar relevante Informationen in eine eigene Datenbank geschrieben. Nutzer von Oracle aktivieren dazu AWR oder Statspack.
 
-Wenn ihr diese Datensammlung auf mehreren Servern einrichten möchtet, empfehlen wir die Verwendung eines PowerShell-Skriptes. Sprecht uns dazu gerne an.
+Ganz ohne eigene Historie steht der SQL Server dabei nicht da: Den Query Store gibt es seit der Version 2016, seit der Version 2017 zeichnet er auch Wartestatistiken auf, und seit der Version 2022 ist er für neue Datenbanken standardmäßig eingeschaltet. Er arbeitet allerdings je Datenbank und liefert damit nicht die instanzweiten Wartestatistiken, mit denen der erste Schritt dieser Analyse arbeitet. Für diesen Weg ist man also weiterhin auf zusätzliche Software angewiesen.
+
+Wenn ihr diese Datensammlung auf mehreren Servern einrichten möchtet, empfehlen wir die Verwendung eines PowerShell-Skriptes. Wie sich die Prozeduren des First Responder Kits mit dem PowerShell-Modul dbatools ausführen und auswerten lassen, habe ich [in einem früheren Artikel](https://blog.ordix.de/mit-dem-powershell-modul-dbatools-das-sql-server-first-responder-kit-nutzen) beschrieben. Sprecht uns dazu gerne an.
 
 ## Abfrage 1: Gibt es Auffälligkeiten bei den Wartestatistiken?
 
@@ -54,6 +58,8 @@ Der Abfrageoptimierer wählt bei der Erstellung eines Abfrageplans die effizient
 
 Details findet ihr in der [Dokumentation](https://learn.microsoft.com/de-de/sql/relational-databases/indexes/tune-nonclustered-missing-index-suggestions).
 
+Zwei Einschränkungen sollte man dabei kennen: Vorschläge werden für maximal 600 fehlende Indexgruppen gesammelt, und sie gehen beim Neustart der Instanz, bei einem Failover und auch bei Indexänderungen an der betroffenen Tabelle wieder verloren. Wer sie länger braucht, schreibt sie also entweder wie hier regelmäßig weg oder schaltet den Query Store ein, der die Vorschläge zusammen mit den Ausführungsplänen aufbewahrt.
+
 Auch wenn bereits bei der Darstellung der Ausführungspläne zusätzliche Indizes vorgeschlagen werden, so gibt die Prozedur `sp_BlitzIndex`, ebenfalls aus dem First Responder Kit, eine noch bessere Übersicht. Es werden auch die bereits bestehenden Indizes aufgelistet und zudem alle für die Tabellen vorgeschlagenen Indizes mit vielen Details aufgelistet.
 
 ![Abfrage zur Ermittlung der empfohlenen Indizes](https://blog.ordix.de/images/easyblog_articles/1417/b2ap3_large_Performance-Tuning-SQL-Server-8.png)
@@ -72,7 +78,7 @@ Ganz wichtig: Bitte folgt nie blind den Empfehlungen des SQL Servers. Denn der S
 
 Daher werfen wir zunächst einen Blick auf die vorhandenen Indizes und die in der betroffenen Abfrage genutzten Spalten.
 
-Auf der Tabelle `PWORKSPACEOBJECT` ist die Spalte `pobject_name` bereits einzeln indiziert, die Spalte `arev_category` allerdings nur in zwei Indizes als zweite Schlüsselspalte enthalten. Daher ist auch der Key Lookup im Ausführungsplan notwendig: Diesen würde ich jedoch gerne vermeiden, da er lediglich eine Integer-Zahl ermittelt. Die Spalte `puid` ist der Primärschlüssel und daher in allen Indizes immer enthalten. Es geht hier also nur um die beiden Spalten `pobject_name` und `arev_category`, für die dann auch ein entsprechender Index vorgeschlagen wird.
+Auf der Tabelle `PWORKSPACEOBJECT` ist die Spalte `pobject_name` bereits einzeln indiziert, die Spalte `arev_category` allerdings nur in zwei Indizes und dort jeweils nicht als führende Spalte enthalten. Daher ist auch der Key Lookup im Ausführungsplan notwendig: Diesen würde ich jedoch gerne vermeiden, da er lediglich eine Integer-Zahl ermittelt. Die Spalte `puid` ist der Schlüssel des gruppierten Index — hier zugleich der Primärschlüssel — und daher in allen nicht gruppierten Indizes immer enthalten. Es geht hier also nur um die beiden Spalten `pobject_name` und `arev_category`, für die dann auch ein entsprechender Index vorgeschlagen wird.
 
 Auf der Tabelle `PDATASET` gibt es bereits einen Index auf der Spalte `aoid`, aber keinen Index auf der ebenfalls von der Abfrage benötigten Spalte `arev_category`. Auch hier wird ein Index vorgeschlagen, der zunächst sinnvoll erscheint, da er die betroffenen Spalten der Abfrage enthält. Aber ein genauerer Blick auf Abfrage und Ausführungsplan zeigt, dass der beste Zugriff auf die Tabelle `PDATASET` immer über den Primärschlüssel erfolgen wird und dieser bereits durch den entsprechenden Index optimal unterstützt wird.
 
@@ -95,5 +101,7 @@ Nach ein paar Tagen kann ich sagen: Der neue Index wird genutzt. Auch die Perfor
 Mit nur drei Abfragen und der sorgfältigen Analyse der ermittelten Daten kann eine einmalige Auffälligkeit analysiert und ein passender Index ermittelt werden.
 
 Auch ohne eine konkrete Auffälligkeit kann das hier beschriebene Vorgehen sehr einfach Abfragen ermitteln, die viele Ressourcen benötigen und für diese dann Optimierungspotenziale aufzeigen.
+
+Einen ganz anderen Blick auf dieselbe Instanz — nämlich darauf, wie gut der Hauptspeicher ausgenutzt wird — zeigt der Artikel „[Buffer Pool Fragmentierung beim SQL Server erkennen](https://blog.ordix.de/buffer-pool-fragmentierung-sql-server)“.
 
 Sollen wir gemeinsam auch eure Datenbank analysieren? Sprecht uns an.

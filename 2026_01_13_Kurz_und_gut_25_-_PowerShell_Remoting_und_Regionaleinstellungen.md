@@ -4,6 +4,8 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/kurz-und-gut-episode-25
 
+Erschienen: Januar 2026, geprüft mit Windows PowerShell 5.1 · Aktualisiert: November 2026
+
 Ich arbeite auf einem Windows-System mit deutschen Einstellungen, meine Laborsysteme nutzen vielfach englische Einstellungen. Das kann zu Problemen führen, die aber mit einem einzigen Befehl behoben werden können.
 
 ## Der Hintergrund
@@ -18,7 +20,7 @@ Laut Dokumentation werden damit „kulturabhängige Ressourcen zur Laufzeit“ g
 
 ## Mein Fall
 
-In meinem konkreten Fall war das PowerShell-Modul „Microsoft.PowerShell.Archive“ betroffen. Der in einem Skript enthaltene Befehl `Expand-Archive` brach mit folgender Meldung ab:
+In meinem konkreten Fall — eine Remoting-Session in die Windows PowerShell 5.1 des Zielsystems — war das PowerShell-Modul „Microsoft.PowerShell.Archive“ betroffen. Der in einem Skript enthaltene Befehl `Expand-Archive` brach mit folgender Meldung ab:
 
 `The module 'Microsoft.PowerShell.Archive' could not be loaded`
 
@@ -32,8 +34,22 @@ Beim expliziten Import des Moduls innerhalb der PowerShell-Session war dann die 
 
 ## Die Lösung
 
-Ist man erstmal auf der richtigen Spur, dann hilft auch „das Internet“ weiter und so bin ich auf verschiedene Quellen mit weiteren Informationen und Lösungsvorschlägen gestoßen. Die [offizielle Dokumentation](https://learn.microsoft.com/dotnet/api/system.globalization.cultureinfo) lieferte zusätzliche Informationen.
+Ist man erstmal auf der richtigen Spur, dann hilft auch „das Internet“ weiter und so bin ich auf verschiedene Quellen mit weiteren Informationen und Lösungsvorschlägen gestoßen. Die [offizielle Dokumentation](https://learn.microsoft.com/de-de/dotnet/api/system.globalization.cultureinfo) lieferte zusätzliche Informationen.
 
 In meinem konkreten Fall musste nur direkt nach dem Aufbau der Verbindung die bereits eingangs erwähnte Einstellung auf „en-US“ gesetzt werden:
 
 `[System.Threading.Thread]::CurrentThread.CurrentUICulture = 'en-US'`
+
+**Nachtrag von November 2026:** Diese Zuweisung gilt nur innerhalb des `Invoke-Command`-Aufrufs, in dem sie steht. Beim Start jeder Pipeline setzt der Runspace die Kultur aus der Sitzungskonfiguration neu — und zwar auch dann, wenn derselbe Thread wiederverwendet wird. Wer sie einmal direkt nach dem Verbindungsaufbau absetzt und die eigentliche Arbeit danach in weiteren Aufrufen erledigt, hat den Fehler beim nächsten Aufruf also wieder. Die Zuweisung gehört deshalb in jeden Scriptblock, in dem ein betroffenes Modul geladen wird, und dort vor das `Import-Module`.
+
+## Der Weg über die Session-Optionen
+
+Wer die Session ohnehin selbst aufbaut, kann die Kultur auch gleich beim Verbindungsaufbau festlegen, statt sie hinterher zu korrigieren. `New-PSSession` nimmt dafür ein Optionsobjekt entgegen:
+
+`New-PSSession -ComputerName SRV1 -SessionOption (New-PSSessionOption -UICulture en-US)`
+
+Der Parameter `-UICulture` steuert genau die oben beschriebene Einstellung, der ebenfalls vorhandene Parameter `-Culture` die Formatierung von Datums- und Zahlenwerten. Wird keiner von beiden angegeben, gilt in der Session die beim Verbindungsaufbau übernommene Kultur — und damit der eingangs beschriebene Fall.
+
+Dieser Weg ist der robustere und inzwischen auch mein empfohlener. Die Einstellung gilt für alle Aufrufe gegen diese Session, muss also nicht in jedem Scriptblock wiederholt werden, und sie greift schon beim Verbindungsaufbau — der Remote-Code selbst bleibt unverändert. `-Culture` ist dafür übrigens kein Ersatz: Wird nur `-Culture en-US` gesetzt, bleibt die UI-Kultur die des Quellsystems und der Fehler tritt weiterhin auf.
+
+Weitere kurze Beiträge aus dieser Reihe: [Fortschrittsanzeige in PowerShell](https://blog.ordix.de/kurz-und-gut-episode-22) und [Graceful Shutdown von PowerShell Containern](https://blog.ordix.de/kurz-und-gut-episode-23).

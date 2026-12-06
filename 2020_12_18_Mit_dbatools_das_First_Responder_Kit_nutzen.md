@@ -4,7 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/mit-dem-powershell-modul-dbatools-das-sql-server-first-responder-kit-nutzen
 
-Erschienen: Dezember 2020, geprüft mit SQL Server 2016 und dbatools 1.x · Aktualisiert: September 2026
+Erschienen: Dezember 2020, geprüft mit SQL Server 2016 und dbatools 1.x · Aktualisiert: November 2026
 
 
 Das SQL Server First Responder Kit von Brent Ozar sollte den meisten Datenbank Administratoren bekannt sein, alle anderen schauen bitte [auf der Webseite von Brent Ozar](https://www.brentozar.com/first-aid/) oder [direkt im entsprechenden GitHub Repository](https://github.com/BrentOzarULTD/SQL-Server-First-Responder-Kit) vorbei.
@@ -28,7 +28,7 @@ Falls Sie das SQL Server First Responder Kit noch nicht installiert haben oder a
 Install-DbaFirstResponderKit -SqlInstance $server
 ```
 
-Jetzt kann die Prozedur sp_Blitz ausgeführt werden. Dazu gibt es in dbatools den Befehl [Invoke-DbaQuery](https://docs.dbatools.io/Invoke-DbaQuery). Wir benötigen hier nur die beiden Parameter -SqlInstance und -Query, auf weitere Parameter werde ich in separaten Artikeln näher eingehen. Die Ergebnisse möchte ich nicht einfach ausgeben lassen, sondern in einer Variablen speichern. Das empfehle ich in jedem Fall, denn zum einen sind die Ergebnisse teilweise sehr umfangreich und würden auf dem Bildschirm so nur schlecht dargestellt werden, zum anderen wollen wir die Datenbank nur ein einziges Mal abfragen und dann lokal mit den Ergebnissen weiterarbeiten.
+Jetzt kann die Prozedur sp_Blitz ausgeführt werden. Dazu gibt es in dbatools den Befehl [Invoke-DbaQuery](https://docs.dbatools.io/Invoke-DbaQuery). Wir benötigen hier nur die beiden Parameter -SqlInstance und -Query. Was der Parameter -As an der Rückgabe ändert, beschreibe ich im Artikel „[DataRow, DataTable oder PSObject? – Was Invoke-DbaQuery mit dem Parameter -As zurückgibt](https://blog.ordix.de/datarow-datatable-oder-psobject)“. Die Ergebnisse möchte ich nicht einfach ausgeben lassen, sondern in einer Variablen speichern. Das empfehle ich in jedem Fall, denn zum einen sind die Ergebnisse teilweise sehr umfangreich und würden auf dem Bildschirm so nur schlecht dargestellt werden, zum anderen wollen wir die Datenbank nur ein einziges Mal abfragen und dann lokal mit den Ergebnissen weiterarbeiten.
  
 ```powershell
 $spBlitz = Invoke-DbaQuery -SqlInstance $server -Query 'sp_Blitz'
@@ -40,7 +40,7 @@ Die Variable $spBlitz enthält ein Array von Datenzeilen (genauer: [System.Data.
 $spBlitz | Out-GridView -Title sp_Blitz
 ```
 
-**Nachtrag (September 2026):** `Out-GridView` gibt es nur unter Windows, und es braucht eine grafische Oberfläche — auf einem Server-Core- oder Nano-Server-System steht der Befehl nicht zur Verfügung. In PowerShell 6 fehlte er ganz, seit PowerShell 7 ist er für Windows wieder dabei. Wer plattformunabhängig oder auf einem Core-System arbeitet, nimmt `Out-ConsoleGridView` aus dem Modul `Microsoft.PowerShell.ConsoleGuiTools`, das dieselbe Tabelle im Terminal darstellt.
+**Nachtrag (November 2026):** `Out-GridView` gibt es nur unter Windows, und es braucht eine grafische Oberfläche — auf einem Server-Core- oder Nano-Server-System steht der Befehl nicht zur Verfügung. In PowerShell 6 fehlte er ganz, seit PowerShell 7 ist er für Windows wieder dabei. Wer plattformunabhängig oder auf einem Core-System arbeitet, nimmt `Out-ConsoleGridView` aus dem Modul `Microsoft.PowerShell.ConsoleGuiTools`, das dieselbe Tabelle im Terminal darstellt.
 
 Natürlich können wir die Daten auch in eine Datei speichern, um sie für später zu archivieren oder an andere zur weiteren Analyse weiterzuleiten. Als Formate bieten sich CSV oder JSON an, wobei ich JSON empfehle und hier verwenden werde. Denn bei JSON wird unter anderem die Information gespeichert, ob es sich um eine Zahl oder eine Zeichenkette handelt, was zum Beispiel für die Sortierung mit Out-GridView entscheidend ist. Allerdings gilt es dabei zu beachten, dass die Daten aktuell als DataRow vorliegen und neben den eigentlichen Daten noch Metadaten enthalten. Da diese nicht mit im JSON Dokument gespeichert werden sollen, werden diese vor der Umwandlung in JSON entfernt. Dadurch können die Daten auch problemlos in einem Texteditor dargestellt werden.
 
@@ -64,7 +64,7 @@ $spBlitzAusDatei = Get-Content -Path C:\Temp\spBlitz.json -Raw | ConvertFrom-Jso
 $spBlitzAusDatei | Out-GridView -Title 'sp_Blitz (aus der Datei)'
 ```
 
-Wie sich die Ergebnisse von sp_Blitz stattdessen im Markdown-Format ausgeben lassen — und warum das Vor- und Nachteile hat — beschreibe ich im Artikel [Ergebnisse von sp_Blitz im Markdown Format](https://blog.ordix.de/ergebnisse-von-sp-blitz-im-markdown-format).
+Wie sich die Ergebnisse von sp_Blitz stattdessen im Markdown-Format ausgeben lassen — und warum das Vor- und Nachteile hat — beschreibe ich im Artikel „[Ergebnisse von sp_Blitz im Markdown Format](https://blog.ordix.de/ergebnisse-von-sp-blitz-im-markdown-format)“.
 
 Wenn Sie die Befehle jetzt bei sich ausgeführt haben und tatsächlich Fragen zu den Ergebnissen von sp_Blitz haben, dann sprechen Sie uns an.
 

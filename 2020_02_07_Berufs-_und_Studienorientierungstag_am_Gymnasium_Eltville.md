@@ -4,7 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/berufs-und-studienorientierungstag-am-gymnasium-eltville
 
-Erschienen: Februar 2020 · Aktualisiert: September 2026
+Erschienen: Februar 2020 · Aktualisiert: November 2026
 
 Beim Berufs- und Studienorientierungstag (kurz BSO-Tag) am Gymnasium Eltville ging es für die gesamte Oberstufe am 30. Januar 2020 nur um ein Thema: Wie geht es weiter nach dem Abitur?
 

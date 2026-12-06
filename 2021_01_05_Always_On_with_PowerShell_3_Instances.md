@@ -4,7 +4,7 @@ Author: Andreas Jordan (anj@ordix.de)
 
 Published at: https://blog.ordix.de/microsoft-sql-server-setting-up-an-always-on-availability-group-with-powershell-part-3
 
-Published: January 2021, tested with SQL Server 2017 and dbatools 1.x · Updated: September 2026
+Published: January 2021, tested with SQL Server 2017 and dbatools 1.x · Updated: November 2026
 
 
 ## Part 3: The Microsoft SQL Server Instances
@@ -62,7 +62,7 @@ New-ADUser -Name $SQLServerServiceAccount -AccountPassword $SQLServerCredential.
 Grant-SmbShareAccess -Name SQLServerBackups -AccountName "$DomainName\$SQLServerServiceAccount" -AccessRight Full -Force | Out-Null
 ```
 
-**Note (September 2026):** A user account with a password that never expires is fine for a demo environment, but it is no longer the right choice in production. A group managed service account (gMSA) belongs there today, with a password that Active Directory manages and changes by itself — I describe how to set that up for SQL Server in the article [Using group Managed Service Accounts for Microsoft SQL Server](https://blog.ordix.de/using-group-managed-service-accounts-microsoft-sql-server-eng). And because the instances run under a domain account, it is worth having a look at the service principal names so that logging on via Kerberos works: [SQL Server and Kerberos – The Service Principal Names](https://blog.ordix.de/sql-server-and-kerberos-eng).
+**Note (November 2026):** A user account with a password that never expires is fine for a demo environment, but it is no longer the right choice in production. A group managed service account (gMSA) belongs there today, with a password that Active Directory manages and changes by itself — I describe how to set that up for SQL Server in the article “[Using group Managed Service Accounts for Microsoft SQL Server](https://blog.ordix.de/using-group-managed-service-accounts-microsoft-sql-server-eng)”. And because the instances run under a domain account, it is worth having a look at the service principal names so that logging on via Kerberos works: “[SQL Server and Kerberos – The Service Principal Names](https://blog.ordix.de/sql-server-and-kerberos-eng)”.
 
 
 ### Installation of the PowerShell module dbatools
@@ -128,7 +128,7 @@ $Database.RecoveryModel = 'Full'
 $Database.Alter()
 ```
 
-**Note (September 2026):** dbatools can also set the recovery model in a single command: `Set-DbaDbRecoveryModel -SqlInstance $SqlInstances[0] -Database $DatabaseName -RecoveryModel Full -Confirm:$false`. The route via the SMO object shown here has the advantage of demonstrating how any property of a database can be read and written back with `.Alter()`.
+**Note (November 2026):** dbatools can also set the recovery model in a single command: `Set-DbaDbRecoveryModel -SqlInstance $SqlInstances[0] -Database $DatabaseName -RecoveryModel Full -Confirm:$false`. The route via the SMO object shown here has the advantage of demonstrating how any property of a database can be read and written back with `.Alter()`.
 
 With that, our SQL Server instances are also ready to go and we move on to [part four](2021_01_07_Always_On_with_PowerShell_4_Availability_group.md) and setting up the availability group.
 

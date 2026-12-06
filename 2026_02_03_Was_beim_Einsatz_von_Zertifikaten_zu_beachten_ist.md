@@ -4,6 +4,8 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/was-beim-einsatz-von-zertifikaten-zu-beachten-ist-sql-server
 
+Erschienen: Februar 2026, geprüft mit SQL Server 2025 und Windows PowerShell 5.1 · Aktualisiert: November 2026
+
 Ein Neustart des SQL Servers – und plötzlich startet der Dienst nicht mehr. Der Grund ist oft unscheinbar, aber folgenschwer: Das konfigurierte Zertifikat wurde entfernt.
 
 Gerade in Umgebungen, in denen Zertifikate zentral durch das Infrastruktur‑Team erneuert werden, kann der SQL Server sein Zertifikat „verlieren“ – und fällt dann beim nächsten Neustart aus.
@@ -16,11 +18,11 @@ Die Transportverschlüsselung schützt alle zwischen SQL Server und Client über
 
 TLS erfordert ein digitales Zertifikat auf dem SQL Server. Dieses dient sowohl zur Verschlüsselung als auch zur Serverauthentifizierung gegenüber dem Client. Damit der SQL Server direkt nach der Installation betriebsbereit ist, erzeugt er beim Start automatisch ein selbstsigniertes Zertifikat.
 
-Nachteil dieses Zertifikats: Die Authentizität des Servers kann nicht überprüft werden, Man-in-the-Middle-Angriffe sind damit möglich. Um deutlicher vor dieser Situation zu warnen, hat Microsoft vor einiger Zeit den Standard in seinen Client-Bibliotheken verändert. Seitdem muss nun bei der Verbindung zu einem solchen Server immer die Option „TrustServerCertificate“ gesetzt werden, im SQL Server Management Studio das Häkchen bei „Serverzertifikat vertrauen“.
+Nachteil dieses Zertifikats: Die Authentizität des Servers kann nicht überprüft werden, Man-in-the-Middle-Angriffe sind damit möglich. Um deutlicher vor dieser Situation zu warnen, hat Microsoft den Standard in seinen Client-Bibliotheken verändert: Seit dem OLE DB Driver 19 und Microsoft.Data.SqlClient 4.0 ist die Verbindungsoption „Encrypt“ standardmäßig aktiviert. Seitdem muss nun bei der Verbindung zu einem solchen Server immer die Option „TrustServerCertificate“ gesetzt werden, im SQL Server Management Studio das Häkchen bei „Serverzertifikat vertrauen“.
 
 ## Best Practice: Einrichtung eines offiziellen Zertifikates
 
-Für produktive Umgebungen sollten CA‑signierte Zertifikate verwendet werden, die von einer Unternehmens-PKI (Public Key Infrastructure) oder einer öffentlichen CA (Certificate Authority) ausgestellt wurden.
+Für produktive Umgebungen sollten CA‑signierte Zertifikate verwendet werden, die von einer Unternehmens-PKI (Public Key Infrastructure) oder einer öffentlichen CA (Certificate Authority) ausgestellt wurden. Warum das inzwischen mehr als eine Empfehlung ist, habe ich im Artikel [Version 2.1.0 der dbatools](https://blog.ordix.de/version-2-1-0-der-dbatools-ein-update-mit-hindernissen) beschrieben: Die Client-Bibliotheken von Microsoft verlangen seit ihrer Version 19 standardmäßig eine verschlüsselte Verbindung und ein Zertifikat aus vertrauenswürdiger Quelle.
 
 Wie genau diese Zertifikate beantragt und eingerichtet werden, darauf gehe ich in einem zukünftigen Beitrag ein. Hier will ich nur die Situation beim Kunden beschreiben, die bei euch vielleicht ganz ähnlich ist. Es gibt ein Infrastruktur-Team, das sich um die Windows Server und auch die Zertifikate kümmert. Dieses aktualisiert die Zertifikate regelmäßig auf allen Servern.
 
@@ -32,11 +34,11 @@ Beim Start schaut der SQL Server in die Eigenschaft „Certificate“ des folgen
 
 HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\<Instanz-ID, beispielsweise „MSSQL17.MSSQLSERVER“>\MSSQLServer\SuperSocketNetLib
 
-Ist die Eigenschaft leer, so erstellt er ein selbstsigniertes Zertifikat. Ist die Eigenschaft gefüllt, so interpretiert er die Zeichenkette als Fingerabdruck und sucht das entsprechende Zertifikat.
+Ist die Eigenschaft gefüllt, so interpretiert er die Zeichenkette als Fingerabdruck und sucht das entsprechende Zertifikat. Ist die Eigenschaft leer, greift eine Rangfolge: Der SQL Server sucht sich dann selbst ein passendes Zertifikat im Speicher des Computers – Antragsteller passend zum vollqualifizierten Namen des Rechners, Serverauthentifizierung als Verwendungszweck, privater Schlüssel für das Dienstkonto lesbar – und erstellt nur dann ein selbstsigniertes, wenn er keines findet. Ein leerer Registrierungswert bedeutet also nicht „es ist kein Zertifikat im Einsatz“, sondern „der SQL Server sucht sich selbst eines aus“. Laut Dokumentation gilt das auch dann, wenn das Zertifikat im Konfigurations-Manager gar nicht ausgewählt ist.
 
-Wird das Zertifikat nicht gefunden, ist es abgelaufen oder kann er nicht auf den privaten Schlüssel zugreifen, so wird der Start abgebrochen und die folgende Fehlermeldung in die Datei ERRORLOG geschrieben:
+Wird das Zertifikat nicht gefunden, so wird der Start abgebrochen und die folgende Fehlermeldung in die Datei ERRORLOG geschrieben:
 
-```sql
+```
 Error: 33555, Severity: 16, State: 1.
 Unable to find the user-specified certificate [Cert Hash(sha1) "5BEE839A431C00DC46C6CEDB05CCECEFDDD85D55"] in the certificate store of the local computer. Please verify that certificate exists.
 Error: 26014, Severity: 16, State: 1.
@@ -51,7 +53,16 @@ Error: 17120, Severity: 16, State: 1.
 SQL Server could not spawn FRunCommunicationsManager thread. Check the SQL Server error log and the operating system error log for information about possible related problems. For more information, see https://go.microsoft.com/fwlink/?linkid=2322142.
 ```
 
-Diese Prüfungen werden nur beim Start vorgenommen, daher läuft der SQL Server auch nach Ablauf oder der Entfernung des Zertifikates weiter. Die Falle schnappt also erst beim Neustart zu.
+Findet der SQL Server das Zertifikat, darf das Dienstkonto aber den privaten Schlüssel nicht lesen, lautet nur die erste Meldung anders:
+
+```
+Error: 33565, Severity: 16, State: 1.
+Found the certificate [Cert Hash(sha1) "…"] in the local computer store but the SQL Server service account does not have access to it.
+```
+
+Alles danach ist identisch, auch der Code 0x80092004. Die Ursache steht also nur in dieser ersten Zeile. Ein abgelaufenes Zertifikat hält den Start dagegen nicht auf: Der SQL Server lädt es ohne Warnung, und erst ein Client, der das Zertifikat prüft, lehnt die Verbindung ab („The received certificate has expired.“).
+
+Diese Prüfungen werden nur beim Start vorgenommen, daher läuft der SQL Server auch nach der Entfernung des Zertifikates weiter. Die Falle schnappt also erst beim Neustart zu.
 
 ## Regelmäßige Kontrolle: Ist alles korrekt konfiguriert?
 
@@ -59,21 +70,37 @@ Um sicherzugehen, dass alle SQL Server korrekt konfiguriert sind, haben wir beim
 
 Für diesen Beitrag habe ich den Code auf das Notwendigste gekürzt:
 
-```sql
-$currentThumbprint = (Get-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL??.MSSQLSERVER\MSSQLServer\SuperSocketNetLib" -Name Certificate).Certificate
+```powershell
+function Get-PrivateKeyFile {
+    Param([Parameter(Mandatory = $true)]$Certificate)
+    $rsa = [System.Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPrivateKey($Certificate)
+    if (-not $rsa) { return }
+    $uniqueName = if ($rsa -is [System.Security.Cryptography.RSACng]) { $rsa.Key.UniqueName } else { $rsa.CspKeyContainerInfo.UniqueKeyContainerName }
+    foreach ($folder in "$env:ProgramData\Microsoft\Crypto\Keys", "$env:ProgramData\Microsoft\Crypto\RSA\MachineKeys") {
+        $file = Join-Path -Path $folder -ChildPath $uniqueName
+        if (Test-Path -Path $file) { return $file }
+    }
+}
+
+$registryKey = @(Get-Item -Path "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL??.MSSQLSERVER\MSSQLServer\SuperSocketNetLib")
+if ($registryKey.Count -ne 1) { throw "Es wurde nicht genau eine Standardinstanz gefunden, sondern $($registryKey.Count)." }
+$currentThumbprint = (Get-ItemProperty -LiteralPath $registryKey[0].PSPath -Name Certificate).Certificate
 $currentCertificate = if ($currentThumbprint) { Get-ChildItem -Path "Cert:\LocalMachine\My\$currentThumbprint" -ErrorAction SilentlyContinue }
-$currentServiceAccess = if ($currentCertificate.PrivateKey) { (Get-Acl -Path "$env:ProgramData\Microsoft\Crypto\RSA\MachineKeys\$($currentCertificate.PrivateKey.CspKeyContainerInfo.UniqueKeyContainerName)").Access | Where-Object { $_.IdentityReference -eq 'NT SERVICE\MSSQLSERVER' } }
+$currentKeyFile = if ($currentCertificate) { Get-PrivateKeyFile -Certificate $currentCertificate }
+$currentServiceAccess = if ($currentKeyFile) { (Get-Acl -Path $currentKeyFile).Access | Where-Object { $_.IdentityReference -eq 'NT SERVICE\MSSQLSERVER' } }
 
 [PSCustomObject]@{
     IsCertificateConfigured = if ($currentThumbprint) { $true } else { $false }
     IsCertificatePresent    = if ($currentCertificate) { $true } else { $false }
     IsCertificateValid      = if ($currentCertificate.NotAfter -gt (Get-Date)) { $true } else { $false }
-    IsCertificateAccessable = if ($currentServiceAccess) { $true } else { $false }
+    IsCertificateAccessible = if ($currentServiceAccess) { $true } else { $false }
     CertificateValidDays    = if ($currentCertificate.NotAfter -gt (Get-Date)) { ($currentCertificate.NotAfter - (Get-Date)).days } else { $null }
     Thumbprint              = $currentThumbprint
     Certificate             = $currentCertificate
 }
 ```
+
+Die Funktion `Get-PrivateKeyFile` steht am Anfang, weil der Weg über `$certificate.PrivateKey.CspKeyContainerInfo` nicht mehr trägt: Bei Zertifikaten mit einem CNG-Schlüssel – und so stellt eine moderne Unternehmens-PKI sie in der Regel aus – liefert `PrivateKey` unter Windows PowerShell 5.1 schlicht `$null`, obwohl der Schlüssel vorhanden ist. Der Zugriff darauf läuft dann still ins Leere und meldet „kein Zugriff“, wo in Wirklichkeit alles korrekt ist. Unter PowerShell 7 gilt das sogar für jedes Zertifikat, weil dort auch CSP-Schlüssel als `RSACng` zurückkommen. `GetRSAPrivateKey` funktioniert dagegen in beiden Editionen und für beide Schlüsselarten. Auch der Ablageort unterscheidet sich: CNG-Schlüssel liegen unter „%ProgramData%\Microsoft\Crypto\Keys“, die klassischen CSP-Schlüssel unter „%ProgramData%\Microsoft\Crypto\RSA\MachineKeys“ – deshalb prüft die Funktion beide Ordner.
 
 Ihr könnt den Code gerne bei euch verwenden, vor einem regelmäßigen produktiven Einsatz solltet ihr ihn aber an eure Umgebung anpassen bzw. erweitern.
 
@@ -92,16 +119,31 @@ Die benötigten Leserechte können sowohl an das zum Start des Dienstes verwende
 
 Auch hier habe ich für diesen Beitrag den Code auf das Notwendigste gekürzt:
 
-```sql
-$currentThumbprint = (Get-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL??.MSSQLSERVER\MSSQLServer\SuperSocketNetLib" -Name Certificate).Certificate
+```powershell
+function Get-PrivateKeyFile {
+    Param([Parameter(Mandatory = $true)]$Certificate)
+    $rsa = [System.Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPrivateKey($Certificate)
+    if (-not $rsa) { return }
+    $uniqueName = if ($rsa -is [System.Security.Cryptography.RSACng]) { $rsa.Key.UniqueName } else { $rsa.CspKeyContainerInfo.UniqueKeyContainerName }
+    foreach ($folder in "$env:ProgramData\Microsoft\Crypto\Keys", "$env:ProgramData\Microsoft\Crypto\RSA\MachineKeys") {
+        $file = Join-Path -Path $folder -ChildPath $uniqueName
+        if (Test-Path -Path $file) { return $file }
+    }
+}
+
+$registryKey = @(Get-Item -Path "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL??.MSSQLSERVER\MSSQLServer\SuperSocketNetLib")
+if ($registryKey.Count -ne 1) { throw "Es wurde nicht genau eine Standardinstanz gefunden, sondern $($registryKey.Count)." }
+$registryPath = $registryKey[0].PSPath
+$currentThumbprint = (Get-ItemProperty -LiteralPath $registryPath -Name Certificate).Certificate
 $currentCertificate = if ($currentThumbprint) { Get-ChildItem -Path "Cert:\LocalMachine\My\$currentThumbprint" -ErrorAction SilentlyContinue }
-$currentServiceAccess = if ($currentCertificate.PrivateKey) { (Get-Acl -Path "$env:ProgramData\Microsoft\Crypto\RSA\MachineKeys\$($currentCertificate.PrivateKey.CspKeyContainerInfo.UniqueKeyContainerName)").Access | Where-Object { $_.IdentityReference -eq 'NT SERVICE\MSSQLSERVER' } }
+$currentKeyFile = if ($currentCertificate) { Get-PrivateKeyFile -Certificate $currentCertificate }
+$currentServiceAccess = if ($currentKeyFile) { (Get-Acl -Path $currentKeyFile).Access | Where-Object { $_.IdentityReference -eq 'NT SERVICE\MSSQLSERVER' } }
 if ($currentServiceAccess) {
     [PSCustomObject]@{
         IsCertificateConfigured = if ($currentThumbprint) { $true } else { $false }
         IsCertificatePresent    = if ($currentCertificate) { $true } else { $false }
         IsCertificateValid      = if ($currentCertificate.NotAfter -gt (Get-Date)) { $true } else { $false }
-        IsCertificateAccessable = if ($currentServiceAccess) { $true } else { $false }
+        IsCertificateAccessible = if ($currentServiceAccess) { $true } else { $false }
         CertificateValidDays    = if ($currentCertificate.NotAfter -gt (Get-Date)) { ($currentCertificate.NotAfter - (Get-Date)).Days } else { $null }
         Thumbprint              = $currentThumbprint
         Certificate             = $currentCertificate
@@ -116,11 +158,12 @@ if ($currentServiceAccess) {
         $message = "No suitable certificate found"
     } elseif ($newCertificate.Count -gt 1) {
         $message = "More than one suitable certificate found"
-    } elseif (-not $newCertificate.PrivateKey) {
+    } elseif (-not $newCertificate.HasPrivateKey) {
         $message = "Certificate has no private key"
     } else {
         try {
-            $newCertificateAclPath = "$env:ProgramData\Microsoft\Crypto\RSA\MachineKeys\$($newCertificate.PrivateKey.CspKeyContainerInfo.UniqueKeyContainerName)"
+            $newCertificateAclPath = Get-PrivateKeyFile -Certificate $newCertificate
+            if (-not $newCertificateAclPath) { throw "Private key file not found" }
             $newCertificateAcl = Get-Acl -Path $newCertificateAclPath
             $currentServiceAccess = $newCertificateAcl.Access | Where-Object { $_.IdentityReference -eq 'NT SERVICE\MSSQLSERVER' }
             if (-not $currentServiceAccess) {
@@ -129,7 +172,7 @@ if ($currentServiceAccess) {
                 Set-Acl -Path $newCertificateAclPath -AclObject $newCertificateAcl
             }
             $newThumbprint = $newCertificate.Thumbprint.ToLowerInvariant()
-            Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL??.MSSQLSERVER\MSSQLServer\SuperSocketNetLib" -Name Certificate -Value $newThumbprint
+            Set-ItemProperty -LiteralPath $registryPath -Name Certificate -Value $newThumbprint
         } catch {
             $message = "Failure: $_"
         }
@@ -139,7 +182,7 @@ if ($currentServiceAccess) {
             IsCertificateConfigured = if ($currentThumbprint) { $true } else { $false }
             IsCertificatePresent    = if ($currentCertificate) { $true } else { $false }
             IsCertificateValid      = if ($currentCertificate.NotAfter -gt (Get-Date)) { $true } else { $false }
-            IsCertificateAccessable = if ($currentServiceAccess) { $true } else { $false }
+            IsCertificateAccessible = if ($currentServiceAccess) { $true } else { $false }
             CertificateValidDays    = if ($currentCertificate.NotAfter -gt (Get-Date)) { ($currentCertificate.NotAfter - (Get-Date)).Days } else { $null }
             Thumbprint              = $currentThumbprint
             Certificate             = $currentCertificate
@@ -152,7 +195,7 @@ if ($currentServiceAccess) {
             IsCertificateConfigured = $true
             IsCertificatePresent    = $true
             IsCertificateValid      = $true
-            IsCertificateAccessable = $true
+            IsCertificateAccessible = $true
             CertificateValidDays    = ($newCertificate.NotAfter - (Get-Date)).Days
             Thumbprint              = $newThumbprint
             Certificate             = $newCertificate
@@ -162,10 +205,11 @@ if ($currentServiceAccess) {
         }
     }
 }
-
 ```
 
-Beachtet beim Einsatz dieses Codes in eurer Umgebung bitte, dass hier nicht alle Fälle abgedeckt sind. So sind beispielsweise benannte Instanzen und Failover-Cluster-Instanzen nicht berücksichtigt. Auch empfehle ich für den produktiven Einsatz die Erweiterung um Protokollierung und Fehlerbehandlung. An „Changed“ und „Failed“ könnt ihr aber bereits erkennen, dass der Code mit ein paar Anpassungen auch für die Ausführung mit Ansible geeignet wäre.
+Zwei Details in diesem Code sind leicht zu übersehen. Zum einen wird der Registrierungspfad einmal mit `Get-Item` aufgelöst und danach nur noch mit `-LiteralPath` verwendet: `Set-ItemProperty -Path` würde den Platzhalter `MSSQL??` erneut auflösen und im Zweifel in **alle** Treffer schreiben – beim Lesen ist der Platzhalter bequem, beim Schreiben nicht. Zum anderen wird der Fingerabdruck mit `ToLowerInvariant` in Kleinbuchstaben umgewandelt. Der Dienst startet zwar in beiden Schreibweisen, aber vor SQL Server 2022 CU22 und SQL Server 2025 zeigt der Konfigurations-Manager ein über die Registrierung eingetragenes Zertifikat nur dann an, wenn die Groß- und Kleinschreibung exakt übereinstimmt – und der Konfigurations-Manager selbst schreibt Kleinbuchstaben.
+
+Beachtet beim Einsatz dieses Codes in eurer Umgebung bitte, dass hier nicht alle Fälle abgedeckt sind. So sind beispielsweise benannte Instanzen und Failover-Cluster-Instanzen nicht berücksichtigt. Das Muster „MSSQL??.MSSQLSERVER“ trifft ausschließlich die Standardinstanz und übergeht benannte Instanzen stillschweigend – wer die mitnehmen will, liest die Instanz-IDs besser aus „HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL“ und arbeitet dann je Instanz mit dem konkreten Pfad. Auch die Suche nach dem neuen Zertifikat setzt voraus, dass dessen Antragsteller mit dem Hostnamen beginnt und einen Domänennamen enthält – bei abweichender Benennung müsst ihr das Muster anpassen. Auch empfehle ich für den produktiven Einsatz die Erweiterung um Protokollierung und Fehlerbehandlung. An „Changed“ und „Failed“ könnt ihr aber bereits erkennen, dass der Code mit ein paar Anpassungen auch für die Ausführung mit Ansible geeignet wäre.
 
 ## Fazit: Behaltet eure Zertifikate im Blick – mit PowerShell
 

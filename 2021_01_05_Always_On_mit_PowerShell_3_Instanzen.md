@@ -4,7 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/microsoft-sql-server-einrichten-einer-always-on-verfuegbarkeitsgruppe-mit-powershell-teil-3
 
-Erschienen: Januar 2021, geprüft mit SQL Server 2017 und dbatools 1.x · Aktualisiert: September 2026
+Erschienen: Januar 2021, geprüft mit SQL Server 2017 und dbatools 1.x · Aktualisiert: November 2026
 
 
 ## Teil 3: Die Microsoft SQL Server Instanzen
@@ -62,7 +62,7 @@ New-ADUser -Name $SQLServerServiceAccount -AccountPassword $SQLServerCredential.
 Grant-SmbShareAccess -Name SQLServerBackups -AccountName "$DomainName\$SQLServerServiceAccount" -AccessRight Full -Force | Out-Null
 ```
 
-**Nachtrag (September 2026):** Ein Benutzerkonto mit einem Kennwort, das nie abläuft, ist für eine Demoumgebung in Ordnung, für den produktiven Einsatz aber nicht mehr das Mittel der Wahl. Dort gehört heute ein gruppenverwaltetes Dienstkonto (gMSA) hin, dessen Kennwort das Active Directory selbst verwaltet und regelmäßig wechselt — wie das für den SQL Server eingerichtet wird, beschreibe ich im Artikel [Nutzung von gruppenverwalteten Dienstkonten für Microsoft SQL Server](https://blog.ordix.de/nutzung-gruppenverwaltete-dienstkonten-microsoft-sql-server). Weil die Instanzen unter einem Domänenkonto laufen, lohnt sich zudem ein Blick auf die Service Principal Names, damit die Anmeldung per Kerberos funktioniert: [SQL Server und Kerberos – Die Service Principal Names](https://blog.ordix.de/sql-server-und-kerberos).
+**Nachtrag (November 2026):** Ein Benutzerkonto mit einem Kennwort, das nie abläuft, ist für eine Demoumgebung in Ordnung, für den produktiven Einsatz aber nicht mehr das Mittel der Wahl. Dort gehört heute ein gruppenverwaltetes Dienstkonto (gMSA) hin, dessen Kennwort das Active Directory selbst verwaltet und regelmäßig wechselt — wie das für den SQL Server eingerichtet wird, beschreibe ich im Artikel „[Nutzung von gruppenverwalteten Dienstkonten für Microsoft SQL Server](https://blog.ordix.de/nutzung-gruppenverwaltete-dienstkonten-microsoft-sql-server)“. Weil die Instanzen unter einem Domänenkonto laufen, lohnt sich zudem ein Blick auf die Service Principal Names, damit die Anmeldung per Kerberos funktioniert: „[SQL Server und Kerberos – Die Service Principal Names](https://blog.ordix.de/sql-server-und-kerberos)“.
 
 
 ### Installation des PowerShell-Moduls dbatools
@@ -128,7 +128,7 @@ $Database.RecoveryModel = 'Full'
 $Database.Alter()
 ```
 
-**Nachtrag (September 2026):** Das Wiederherstellungsmodell lässt sich mit dbatools auch in einem Befehl setzen: `Set-DbaDbRecoveryModel -SqlInstance $SqlInstances[0] -Database $DatabaseName -RecoveryModel Full -Confirm:$false`. Der hier gezeigte Weg über das SMO-Objekt hat den Vorteil, dass er zeigt, wie sich beliebige Eigenschaften einer Datenbank lesen und mit `.Alter()` zurückschreiben lassen.
+**Nachtrag (November 2026):** Das Wiederherstellungsmodell lässt sich mit dbatools auch in einem Befehl setzen: `Set-DbaDbRecoveryModel -SqlInstance $SqlInstances[0] -Database $DatabaseName -RecoveryModel Full -Confirm:$false`. Der hier gezeigte Weg über das SMO-Objekt hat den Vorteil, dass er zeigt, wie sich beliebige Eigenschaften einer Datenbank lesen und mit `.Alter()` zurückschreiben lassen.
 
 Damit sind unsere SQL Server Instanzen auch schon einsatzbereit und es geht weiter mit dem [vierten Teil](2021_01_07_Always_On_mit_PowerShell_4_Verfügbarkeitsgruppe.md) und der Einrichtung der Verfügbarkeitsgruppe.
 

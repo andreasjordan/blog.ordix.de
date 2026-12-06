@@ -4,7 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/import-geojson-in-oracle-spatial-mit-powershell
 
-Zuletzt geändert: 26.05.2025
+Zuletzt geändert: 26.05.2025 · Aktualisiert: November 2026
 
 ---
 
@@ -39,7 +39,7 @@ Zum Download nutze ich den PowerShell Befehl „Invoke-RestMethod“, der zwar e
 
 `$geoJSON = Invoke-RestMethod -Uri https://datahub.io/core/geo-countries/r/0.geojson`
 
-Aufgrund der SSL-Konfiguration der Webseite kann dieser Befehl nicht mehr mit PowerShell 5.1 ausgeführt werden, mit PowerShell 7 (aktuell 7.5.1) gibt es aber keine Probleme.
+Aufgrund der SSL-Konfiguration der Webseite kann dieser Befehl nicht mehr mit PowerShell 5.1 ausgeführt werden, mit PowerShell 7 gibt es aber keine Probleme. (Geprüft im Mai 2025 mit der damals aktuellen Version 7.5.1.)
 
 ## Wir brauchen eine Tabelle
 
@@ -114,5 +114,7 @@ Nach nur wenigen Sekunden sind alle Länder in der Datenbank vorhanden und könn
 Mit wenigen Zeilen PowerShell Code können Daten im GeoJSON Format in eine Oracle-Tabelle importiert werden.
 
 Eine etwas umfangreichere Version dieses Skriptes inkl. Fehlerbehandlung finden Sie auf [GitHub](https://github.com/andreasjordan/PowerShell-for-DBAs/tree/main/Oracle/Examples/Spatial).
+
+Die hier verwendeten Wrapper-Befehle `Connect-OraInstance` und `Invoke-OraQuery` stelle ich in meinem Artikel „[PowerShell und Oracle - ein gutes Team](https://blog.ordix.de/powershell-und-oracle-ein-gutes-team)“ ausführlicher vor.
 
 Möchten Sie Geodaten aus anderen Formaten importieren oder exportieren? Sprechen Sie uns an, wir helfen gerne.

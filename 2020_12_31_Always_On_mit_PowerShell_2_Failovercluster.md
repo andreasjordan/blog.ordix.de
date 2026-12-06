@@ -4,7 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/microsoft-sql-server-einrichten-einer-always-on-verfuegbarkeitsgruppe-mit-powershell-teil-2
 
-Erschienen: Januar 2021, geprüft mit der PSAutoLab-Umgebung aus Teil 1 · Aktualisiert: September 2026
+Erschienen: Januar 2021, geprüft mit der PSAutoLab-Umgebung aus Teil 1 · Aktualisiert: November 2026
 
 
 ## Teil 2: Das Windows Failovercluster
@@ -33,7 +33,7 @@ $ClusterIP = '192.168.3.70'
 
 ### Einrichtung des Active Directory
 
-Die beiden Server für das Failovercluster sind Mitglied derselben Domäne — das ist die eigentliche [Voraussetzung](https://learn.microsoft.com/de-de/windows-server/failover-clustering/create-failover-cluster). Sie liegen allerdings nicht in der gleichen Organisationseinheit (OU / Organizational Unit). Das ist zwar kein Hinderungsgrund, Microsoft empfiehlt aber, die Knoten eines Failoverclusters in einer gemeinsamen OU zusammenzufassen, und der Validierungstest „Validate Active Directory Configuration" prüft genau das. Daher verschieben wir den Server SRV2 wieder zurück in den Standard-Container:
+Die beiden Server für das Failovercluster sind zwar Mitglied derselben Domäne — das ist die eigentliche [Voraussetzung](https://learn.microsoft.com/de-de/windows-server/failover-clustering/create-failover-cluster). Sie liegen allerdings nicht in der gleichen Organisationseinheit (OU / Organizational Unit). Das ist zwar kein Hinderungsgrund, Microsoft empfiehlt aber, die Knoten eines Failoverclusters in einer gemeinsamen OU zusammenzufassen, und der Validierungstest „Validate Active Directory Configuration" prüft genau das. Daher verschieben wir den Server SRV2 wieder zurück in den Standard-Container:
 
 ```powershell
 Move-ADObject -Identity 'CN=SRV2,OU=Servers,DC=Company,DC=Pri' -TargetPath 'CN=Computers,DC=Company,DC=Pri'

@@ -4,7 +4,7 @@ Author: Andreas Jordan (anj@ordix.de)
 
 Published at: https://blog.ordix.de/microsoft-sql-server-setting-up-an-always-on-availability-group-with-powershell-part-4
 
-Published: January 2021, tested with SQL Server 2017 and dbatools 1.x · Updated: September 2026
+Published: January 2021, tested with SQL Server 2017 and dbatools 1.x · Updated: November 2026
 
 
 ## Part 4: The Always On Availability Group
@@ -55,7 +55,7 @@ Get-DbaXESession -SqlInstance $SqlInstances -Session AlwaysOn_health | ForEach-O
 
 The availability group creation wizard configures the session accordingly. Perhaps in the future this will also be done by the New-DbaAvailabilityGroup cmdlet, which we will use later to create the availability group. I have already made a corresponding [feature request](https://github.com/dataplat/dbatools/issues/6603).
 
-**Note (September 2026):** The feature request has been implemented. Since 22 May 2021, `New-DbaAvailabilityGroup` and `Add-DbaAgReplica` have a `-ConfigureXESession` switch that enables and starts the `AlwaysOn_health` session on all replicas. It is off by default: if you pass it when creating the availability group you can skip this section, without it the way shown here is still needed.
+**Note (November 2026):** The feature request has been implemented. Since 22 May 2021, `New-DbaAvailabilityGroup` and `Add-DbaAgReplica` have a `-ConfigureXESession` switch that enables and starts the `AlwaysOn_health` session on all replicas. It is off by default: if you pass it when creating the availability group you can skip this section, without it the way shown here is still needed.
 
 
 ### Setup of the endpoints

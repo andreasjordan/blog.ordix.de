@@ -4,7 +4,7 @@ Author: Andreas Jordan (anj@ordix.de)
 
 Published at: https://blog.ordix.de/powershell-module-dbatools-to-manage-microsoft-sql-servers
 
-Published: July 2020, tested with dbatools 1.0.114 · Updated: September 2026
+Published: July 2020, tested with dbatools 1.0.114 · Updated: November 2026
 
 
 ### First use in our training courses
@@ -41,7 +41,7 @@ With version 1.0.114 of dbatools, released in July 2020, some of my proposed cha
 
 This also allows me to continue with the planned series of articles on setting up Always On availability groups with PowerShell and dbatools.
 
-**Note (September 2026):** The series appeared in January 2021 in four parts and describes the way from an empty host system to a running availability group: [Part 1: The environment](https://blog.ordix.de/microsoft-sql-server-setting-up-an-always-on-availability-group-with-powershell-part-1).
+**Note (November 2026):** The series appeared in January 2021 in four parts and describes the way from an empty host system to a running availability group: “[Part 1: The environment](https://blog.ordix.de/microsoft-sql-server-setting-up-an-always-on-availability-group-with-powershell-part-1)”.
 
 
 ### Discussions around the globe

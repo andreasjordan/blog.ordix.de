@@ -4,7 +4,7 @@ Author: Andreas Jordan (anj@ordix.de)
 
 Published at: https://blog.ordix.de/sql-server-uninstalling-the-ceip-telemetry-service-eng
 
-last update: June 6, 2025
+last update: November 15, 2026 · Updated: November 2026
 
 ---
 
@@ -36,11 +36,11 @@ However, there are some blog articles that present different methods to prevent 
 
 ## How to uninstall the service?
 
-If you want to completely uninstall the service, for example to prevent accidental activation, then PowerShell comes into play. While there is no direct command to remove a service, the corresponding CIM class provides the “Delete” method.
+If you want to completely uninstall the service, for example to prevent accidental activation, then PowerShell comes into play. While there is no direct command to remove a service, the corresponding CIM class provides the “Delete” method. Both of the following variants require a PowerShell session with administrative rights.
 
 To remove the telemetry services, you can use this code:
 
-```sql
+```powershell
 $telemetryService = Get-CimInstance -ClassName Win32_Service -Filter "Name like 'SQLTELEMETRY%'"
 
 $null = $telemetryService | Invoke-CimMethod -MethodName StopService
@@ -50,13 +50,15 @@ $null = $telemetryService | Invoke-CimMethod -MethodName Delete
 
 If you want to work with the appropriate WMI commands, the code looks like this:
 
-```sql
+```powershell
 $telemetryService = Get-WmiObject -Class Win32_Service -Filter "Name like 'SQLTELEMETRY%'"
 
 $null = $telemetryService | ForEach-Object StopService
 
 $null = $telemetryService | ForEach-Object Delete
 ```
+
+Please note: `Get-WmiObject` only exists in Windows PowerShell 5.1. The cmdlet was removed in PowerShell 7, where only the CIM commands shown above are available.
 
 If you want to learn more about the differences between the CIM and the WMI commands, I recommend the article “[Get-CIMInstance Vs Get-WMIObject: What's The Difference?](https://www.commandline.ninja/get-ciminstance-vs-get-wmiobject/)” by Mike Kanakos.
 

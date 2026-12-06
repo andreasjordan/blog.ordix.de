@@ -4,6 +4,8 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/kurz-und-gut-episode-22
 
+Erschienen: Juli 2024, geprüft mit Windows PowerShell 5.1 und PowerShell 7.4 · Aktualisiert: November 2026
+
 Läuft ein Skript länger als eine Minute, werde ich immer etwas nervös. Läuft es noch? Was macht es gerade? Wie lange dauert es noch?
 
 ## Immer gut: Logging
@@ -57,6 +59,8 @@ Write-Progress @progressParameter -Completed
 
 Ja, das sind schon einige Zeilen Code, die hier hinzukommen. Aber speichern Sie sich doch den Link zu diesem Artikel, und Sie haben die Zeilen immer griffbereit. Die notwendigen Anpassungen an die aktuelle Aufgabe des Skriptes sind dann schnell gemacht.
 
+Ein Hinweis noch für Skripte, die unbeaufsichtigt laufen: Über die Variable `$ProgressPreference` lässt sich die Fortschrittsanzeige abschalten, mit `$ProgressPreference = 'SilentlyContinue'` also auch dann, wenn die Zeilen im Skript stehen bleiben. Das ist sinnvoll, wenn die Ausgabe in eine Datei oder ein Protokoll umgeleitet wird.
+
 ## Und so sieht es aus
 
 Die Darstellung unterscheidet sich je nach PowerShell-Version und verwendetem Programm.
@@ -69,9 +73,9 @@ In der klassischen powershell.exe der Version 5.1 sieht es so aus:
 
 ![Fortschrittsanzeige in der powershell.exe der Version 5.1](https://blog.ordix.de/images/easyblog_articles/1247/b2ap3_large_PowerShell-exe-5-1-abb-_20240717-131640_1.png)
 
-Bei der pwsh.exe, also der aktuellen PowerShell in der Version 7.4, kann die Darstellung über die Variable `$PSStyle.Progress.View` angepasst werden. Der Wert ist nach Start auf „Minimal“ gesetzt, die Ausgabe sieht dann so aus:
+Bei der pwsh.exe — hier in der zum Erscheinen dieses Artikels aktuellen Version 7.4 — kann die Darstellung über die Variable `$PSStyle.Progress.View` angepasst werden. Der Wert ist nach Start auf „Minimal“ gesetzt, die Ausgabe sieht dann so aus:
 
-![Bei der pwsh.exe, also der aktuellen PowerShell in der Version 7.4, kann die Darstellung über die Variable $PSStyle.Progress.View angepasst werden. Der Wert ist nach Start auf „Minimal“ gesetzt](https://blog.ordix.de/images/easyblog_articles/1247/b2ap3_large_PowerShell-exe-7-4-abb-3.png)
+![Bei der pwsh.exe — hier in der zum Erscheinen dieses Artikels aktuellen Version 7.4 — kann die Darstellung über die Variable $PSStyle.Progress.View angepasst werden. Der Wert ist nach Start auf „Minimal“ gesetzt](https://blog.ordix.de/images/easyblog_articles/1247/b2ap3_large_PowerShell-exe-7-4-abb-3.png)
 
 Mit dem Befehl `$PSStyle.Progress.View = 'Classic'` kann die Ausgabe so verändert werden, dass sie wie bei der Version 5.1 wieder alle Informationen enthält:
 
@@ -80,5 +84,9 @@ Mit dem Befehl `$PSStyle.Progress.View = 'Classic'` kann die Ausgabe so verände
 ## Fazit
 
 Hat man die notwendigen Zeilen griffbereit, ist eine Fortschrittsanzeige sehr schnell in ein PowerShell-Skript eingebaut. Damit können Fragen wie „Was macht das Skript gerade?“ oder „Wie lange dauert es noch?“ jederzeit beantwortet werden.
+
+In „[Episode #23](https://blog.ordix.de/kurz-und-gut-episode-23)“ greife ich das Beispielskript dieses Artikels noch einmal auf und ergänze es um einen sauberen Abbruch.
+
+**Nachtrag (November 2026):** Aktuell sind PowerShell 7.6 als Long Term Support Release und PowerShell 7.5; der Support für die hier gezeigte Version 7.4 ist am 10. November 2026 ausgelaufen.
 
 Haben Sie spezielle Anforderungen? Sprechen Sie uns gerne an.

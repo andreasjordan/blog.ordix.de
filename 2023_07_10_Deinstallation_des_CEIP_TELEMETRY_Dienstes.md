@@ -4,7 +4,7 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/sql-server-deinstallation-des-ceip-telemetry-dienstes
 
-Zuletzt geändert: 03.06.2025
+Zuletzt geändert: 15.11.2026 · Aktualisiert: November 2026
 
 ---
 
@@ -36,11 +36,11 @@ Es gibt allerdings einige Blog-Artikel, die verschiedene Methoden vorstellen, um
 
 ## Wie kann der Dienst deinstalliert werden?
 
-Wenn Sie den Dienst komplett deinstallieren möchten, um zum Beispiel eine versehentliche Aktivierung zu verhindern, dann kommt PowerShell ins Spiel. Es gibt zwar keinen direkten Befehl zur Entfernung eines Dienstes, aber die entsprechende CIM-Klasse stellt die Methode „Delete“ zur Verfügung.
+Wenn Sie den Dienst komplett deinstallieren möchten, um zum Beispiel eine versehentliche Aktivierung zu verhindern, dann kommt PowerShell ins Spiel. Es gibt zwar keinen direkten Befehl zur Entfernung eines Dienstes, aber die entsprechende CIM-Klasse stellt die Methode „Delete“ zur Verfügung. Beide folgenden Varianten setzen eine PowerShell-Sitzung mit administrativen Rechten voraus.
 
 Zur Entfernung der Telemetry-Dienste können Sie diesen Code verwenden:
 
-```sql
+```powershell
 $telemetryService = Get-CimInstance -ClassName Win32_Service -Filter "Name like 'SQLTELEMETRY%'"
 
 $null = $telemetryService | Invoke-CimMethod -MethodName StopService
@@ -50,13 +50,15 @@ $null = $telemetryService | Invoke-CimMethod -MethodName Delete
 
 Wenn Sie mit den entsprechenden WMI-Befehlen arbeiten möchten, sieht der Code so aus:
 
-```sql
+```powershell
 $telemetryService = Get-WmiObject -Class Win32_Service -Filter "Name like 'SQLTELEMETRY%'"
 
 $null = $telemetryService | ForEach-Object StopService
 
 $null = $telemetryService | ForEach-Object Delete
 ```
+
+Beachten Sie dabei: `Get-WmiObject` gibt es nur in der Windows PowerShell 5.1. In PowerShell 7 wurde das Cmdlet entfernt, dort steht ausschließlich der oben gezeigte Weg über die CIM-Befehle zur Verfügung.
 
 Wenn Sie mehr zu den Unterschieden zwischen den CIM- und den WMI-Befehlen erfahren möchten, empfehle ich den Artikel „[Get-CIMInstance Vs Get-WMIObject: What's The Difference?](https://www.commandline.ninja/get-ciminstance-vs-get-wmiobject/)“ von Mike Kanakos.
 

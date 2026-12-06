@@ -4,7 +4,7 @@ Author: Andreas Jordan (anj@ordix.de)
 
 Published at: https://blog.ordix.de/powershell-and-oracle-a-good-team
 
-last update: May 26, 2025
+last update: May 26, 2025 · Updated: November 2026
 
 ---
 
@@ -18,9 +18,9 @@ Quite simply: Because it's there. Completely without the installation of additio
 
 I use the library "Oracle.ManagedDataAccess.dll" provided by Oracle, which should be already installed on many systems as part of the Oracle Client. It is located in the path "odp.net\managed\common" below the Oracle Home. However, only up to version Oracle 19c. If the client is more up-to-date, the NuGet package must be used as described below.
 
-To always use the latest version, I generally recommend using the NuGet package. Here, however, we must differentiate between the two PowerShell versions 5.1 and 7 (currently 7.5.1).
+To always use the latest version, I generally recommend using the NuGet package. Here, however, we must differentiate between the two PowerShell versions 5.1 and 7.
 
-Due to dependencies, only the latest version from the 19 branch of the "[Oracle.ManagedDataAccess](https://www.nuget.org/packages/Oracle.ManagedDataAccess)" package (currently [19.27.0](https://www.nuget.org/packages/Oracle.ManagedDataAccess/19.27.0)) works with PowerShell version 5.1; with PowerShell version 7, the latest version of the "[Oracle.ManagedDataAccess.Core](https://www.nuget.org/packages/Oracle.ManagedDataAccess.Core)" package (currently [23.8.0](https://www.nuget.org/packages/Oracle.ManagedDataAccess.Core/23.8.0)) should be used.
+Due to dependencies, only the latest version from the 19 branch of the "[Oracle.ManagedDataAccess](https://www.nuget.org/packages/Oracle.ManagedDataAccess)" package (in November 2026 version [19.33.0](https://www.nuget.org/packages/Oracle.ManagedDataAccess/19.33.0)) works with PowerShell version 5.1; with PowerShell version 7, the latest version of the "[Oracle.ManagedDataAccess.Core](https://www.nuget.org/packages/Oracle.ManagedDataAccess.Core)" package (in November 2026 version [23.26.400](https://www.nuget.org/packages/Oracle.ManagedDataAccess.Core/23.26.400)) should be used.
 
 Installation is not necessary. The downloaded package simply needs to be unpacked. To do this, change the file extension to ".zip", then the file can be unpacked directly with Windows. The library can be found in the path "lib\net462" or "lib\net8.0". Move the file "Oracle.ManagedDataAccess.dll" to a location of your choice, the rest of the package is not required and can be deleted.
 
@@ -62,13 +62,13 @@ To make the environments different and give my script something to show, make on
 Here come the first lines of PowerShell code, which first load the library, create the two wrapper commands and then create the two connections. To do this, you need to modify the instances in the code accordingly, of course you can use TNS aliases. The users and their passwords are queried interactively, after all, there should be no password in the code.
 
 ```powershell
-Add-Type -Path '< Insert path here>\Oracle.ManagedDataAccess.dll'
-. < Insert path here>\Connect-OraInstance.ps1
-. < Insert path here>\Invoke-OraQuery.ps1
-$instance1 = '< Configure the connection to instance 1 here>'
-$instance2 = '< Configure the connection to instance 2 here>'
-$credential1 = Get-Credential -Message ' Please enter user and password for instance 1'
-$credential2 = Get-Credential -Message Please enter user and password for instance 2'
+Add-Type -Path '<Insert path here>\Oracle.ManagedDataAccess.dll'
+. <Insert path here>\Connect-OraInstance.ps1
+. <Insert path here>\Invoke-OraQuery.ps1
+$instance1 = '<Configure the connection to instance 1 here>'
+$instance2 = '<Configure the connection to instance 2 here>'
+$credential1 = Get-Credential -Message 'Please enter user and password for instance 1'
+$credential2 = Get-Credential -Message 'Please enter user and password for instance 2'
 $connection1 = Connect-OraInstance -Instance $instance1 -Credential $credential1
 $connection2 = Connect-OraInstance -Instance $instance2 -Credential $credential2
 ```
@@ -107,4 +107,8 @@ The output can of course be further restricted, for example, to the detected dif
 
 Furthermore, this data could also be stored, for example also in the popular JSON format. I also like to use the PowerShell module "[ImportExcel](https://github.com/dfinke/ImportExcel)" by Doug Finke to create appealing Excel tables with very few lines of code. You can find more code examples [here](https://github.com/andreasjordan/PowerShell-for-DBAs/blob/main/DOAG2022/demo.ps1).
 
+You will find another example of accessing an Oracle database with exactly these two wrapper commands in my article “[Import of GeoJSON into Oracle Spatial - no problem with PowerShell](https://blog.ordix.de/import-geojson-into-oracle-spatial-with-powershell)”.
+
 If you can now think of a few tables in your area that you have always wanted to compare clearly, please contact us. We are glad to help.
+
+[Link to german version](https://blog.ordix.de/powershell-und-oracle-ein-gutes-team)

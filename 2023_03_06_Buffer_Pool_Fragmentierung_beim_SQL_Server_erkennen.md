@@ -4,6 +4,8 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/buffer-pool-fragmentierung-sql-server
 
+Erschienen: März 2023, geprüft mit SQL Server 2019 · Aktualisiert: November 2026
+
 Bei Datenbanksystemen hat die Größe des Hauptspeichers einen signifikanten Einfluss auf die Performance. Das Ziel ist es, möglichst viele relevante Daten im Speicher zu halten. Aufgrund der Struktur des Speichers kann es vorkommen, dass ein Teil des Speichers quasi „Luft“ enthält, die wesentlich sinnvoller genutzt werden könnte.
 
 Der Microsoft SQL Server bietet zum Glück eine gute Quelle, um dieser Platzverschwendung auf die Spur zu kommen und entsprechend reagieren zu können. Aber bisher wird sie viel zu selten genutzt. Das möchte ich ändern.
@@ -24,7 +26,7 @@ Externe Fragmentierung entsteht fast ausschließlich durch Seitenteilungen (Page
 
 Der Fokus auf die externe Fragmentierung stammt aus einer Zeit, als Daten auf sich drehenden Scheiben gespeichert wurden und ein sich hin und her bewegender Arm einige Zeit brauchte, um an die passende Stelle zu fahren. Damals war es wichtig und richtig, Daten möglichst in räumlicher Nähe zueinander zu speichern, um möglichst schnell darauf zugreifen zu können.
 
-Mit modernen Speichersystemen wirkt sich externe Fragmentierung nur in sehr seltenen Fällen in einem relevanten Maß auf die Performance aus. Leider bezieht sich der Wert der Spalte „avg_fragmentation_in_percent“ in der häufig zur Analyse genutzten Systemfunktion „[sys.dm_db_index_physical_stats](https://learn.microsoft.com/de-de/sql/relational-databases/system-dynamic-management-views/sys-dm-db-index-physical-stats-transact-sql?view=sql-server-ver16)“ nur auf die externe Fragmentierung. Defragmentierungen auf Basis dieses Wertes sind also in vielen Fällen nicht notwendig und erzeugen Aufwand, ohne relevanten Nutzen zu generieren. Da die meisten zur Defragmentierung eingesetzten Tools ausschließlich diesen Wert betrachten, ist deren Einsatz aus meiner Sicht unbedingt kritisch zu hinterfragen.
+Mit modernen Speichersystemen wirkt sich externe Fragmentierung nur in sehr seltenen Fällen in einem relevanten Maß auf die Performance aus. Leider bezieht sich der Wert der Spalte „avg_fragmentation_in_percent“ in der häufig zur Analyse genutzten Systemfunktion „[sys.dm_db_index_physical_stats](https://learn.microsoft.com/de-de/sql/relational-databases/system-dynamic-management-objects/sys-dm-db-index-physical-stats-transact-sql)“ nur auf die externe Fragmentierung. Defragmentierungen auf Basis dieses Wertes sind also in vielen Fällen nicht notwendig und erzeugen Aufwand, ohne relevanten Nutzen zu generieren. Da die meisten zur Defragmentierung eingesetzten Tools ausschließlich diesen Wert betrachten, ist deren Einsatz aus meiner Sicht unbedingt kritisch zu hinterfragen.
 
 ## Interne Fragmentierung ist relevant – die „Luft" muss raus
 
@@ -34,7 +36,7 @@ Auch diese Art der Fragmentierung entsteht bei den schon angesprochenen Seitente
 
 Der **Fokus** sollte daher vor allem auf der internen Fragmentierung liegen. Auch dieser Wert wird in der angesprochenen Systemfunktion ausgegeben. Der Name der Spalte lautet „avg_page_space_used_in_percent“. Allerdings muss dazu der Modus „SAMPLED“ oder „DETAILED“ verwendet werden. Dieser führt leider dazu, dass mehr Seiten zur Analyse in den Hauptspeicher geladen werden müssen als dies im Modus „LIMITED“ notwendig ist. Vor allem werden Seiten nur zur Analyse geladen, die von der Applikation gerade nicht benötigt werden. Somit werden die wirklich benötigten Seiten über diesen Prozess aus dem Hauptspeicher verdrängt. Gerade für eine regelmäßige Analyse ist das aus meiner Sicht nicht geeignet.
 
-Als **Alternative** empfehle ich die Systemsicht „[sys.dm_os_buffer_descriptors](https://learn.microsoft.com/de-de/sql/relational-databases/system-dynamic-management-views/sys-dm-os-buffer-descriptors-transact-sql?view=sql-server-ver16)“, die für jede Seite im Hauptspeicher eine Zeile mit Informationen aus dem Header dieser Seite liefert. Unter anderem wird dort in der Spalte „free_space_in_bytes“ der für die Analyse benötigte freie Platz angegeben. Wir greifen also nur auf den Hauptspeicher zu und betrachten zudem nur diejenigen Seiten, die aktuell für die Applikation relevant sind oder dies zumindest vor einiger Zeit waren. Wir schauen also nicht auf die „Luft“ auf der Platte, sondern auf die bereits im Hauptspeicher befindliche „Luft“.
+Als **Alternative** empfehle ich die Systemsicht „[sys.dm_os_buffer_descriptors](https://learn.microsoft.com/de-de/sql/relational-databases/system-dynamic-management-objects/sys-dm-os-buffer-descriptors-transact-sql)“, die für jede Seite im Hauptspeicher eine Zeile mit Informationen aus dem Header dieser Seite liefert. Unter anderem wird dort in der Spalte „free_space_in_bytes“ der für die Analyse benötigte freie Platz angegeben. Wir greifen also nur auf den Hauptspeicher zu und betrachten zudem nur diejenigen Seiten, die aktuell für die Applikation relevant sind oder dies zumindest vor einiger Zeit waren. Wir schauen also nicht auf die „Luft“ auf der Platte, sondern auf die bereits im Hauptspeicher befindliche „Luft“.
 
 ## Analyse der gesamten Instanz
 
@@ -42,7 +44,7 @@ Die angesprochene Systemsicht lässt sich auf zwei Arten nutzen: global für die
 
 Die folgenden Abfragen sollen Ihnen einige Möglichkeiten zur Analyse aufzeigen. Filterungen und Sortierungen der Abfragen müssen je nach konkreter Fragestellung und Situation angepasst werden.
 
-Die erste Abfrage listet für alle Benutzerdatenbanken, die Anzahl der Seiten, den im Hauptspeicher belegten Platz sowie den darin enthaltenen freien Platz („Luft“) auf.
+Die erste Abfrage listet für alle Benutzerdatenbanken die Anzahl der Seiten, den im Hauptspeicher belegten Platz sowie den darin enthaltenen freien Platz („Luft“) auf.
 
 ```sql
 SELECT database_id
@@ -146,6 +148,8 @@ Der erste Blick sollte hier auf die Spalte „mb_free“ fallen. Eine Reorganisa
 Wenn Sie Unterstützung bei der Interpretation der Werte benötigen, stehen wir Ihnen mit Rat und Tat zur Seite. Sprechen Sie uns gerne an.
 
 Weitere Abfragen finden Sie [hier](https://github.com/andreasjordan/demos/blob/master/SQLServer/Fragmentation.sql) in meinem Repository auf GitHub.
+
+Einen zweiten Blick auf die Performance einer Instanz — diesmal ausgehend von einer konkreten Störung und mit dem Ergebnis eines fehlenden Index — zeigt der Artikel „[Mit drei Abfragen zum fehlenden Index](https://blog.ordix.de/performance-tuning-beim-microsoft-sql-server)“.
 
 ## Fazit
 

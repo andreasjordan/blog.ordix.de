@@ -4,14 +4,16 @@ Autor: Andreas Jordan (anj@ordix.de)
 
 Veröffentlicht unter: https://blog.ordix.de/microsoft-sql-server-einrichten-einer-always-on-verfuegbarkeitsgruppe-mit-powershell-teil-1
 
-Erschienen: Januar 2021, geprüft mit PSAutoLab, Windows 10 und SQL Server 2017 · Aktualisiert: September 2026
+Erschienen: Januar 2021, geprüft mit PSAutoLab, Windows 10 und SQL Server 2017 · Aktualisiert: November 2026
 
 
 ## Teil 1: Die Umgebung
 
-In dieser Artikelserie möchte ich zeigen, wie eine Always On Verfügbarkeitsgruppe mit PowerShell schnell und komfortabel aufgesetzt werden kann.  
-In diesem ersten Teil wird es zunächst um die Einrichtung einer entsprechenden Umgebung gehen, damit Sie die Befehle auch bei sich nachvollziehen können. Wenn Sie bereits eine Umgebung haben, erhalten Sie hier Hinweise auf die notwendigen Voraussetzungen.  
-Welche Lizenzvorteile Microsoft für Always On bietet, habe ich im Artikel [Neue Always On Lizenzvorteile für den Microsoft SQL Server](https://blog.ordix.de/neue-always-on-lizenzvorteile-fuer-den-microsoft-sql-server) beschrieben.
+In dieser Artikelserie möchte ich zeigen, wie eine Always On Verfügbarkeitsgruppe mit PowerShell schnell und komfortabel aufgesetzt werden kann.
+
+In diesem ersten Teil wird es zunächst um die Einrichtung einer entsprechenden Umgebung gehen, damit Sie die Befehle auch bei sich nachvollziehen können. Wenn Sie bereits eine Umgebung haben, erhalten Sie hier Hinweise auf die notwendigen Voraussetzungen.
+
+Welche Lizenzvorteile Microsoft für Always On bietet, habe ich im Artikel „[Neue Always On Lizenzvorteile für den Microsoft SQL Server](https://blog.ordix.de/neue-always-on-lizenzvorteile-fuer-den-microsoft-sql-server)“ beschrieben.
 
 
 ### Ein paar Vorbemerkungen
@@ -29,7 +31,7 @@ Ich nutze als Basis einen Computer mit Windows 10, auf dem ich administrative Re
 Zur automatisierten Erstellung von virtuellen Testsystemen mit Hyper-V empfehle ich das PowerShell-Modul PSAutoLab, das wiederum auf dem PowerShell-Modul Lability basiert und bereits vorgefertigte Konfigurationen mitbringt, die für unseren Zweck gut geeignet sind.  
 Die Installation ist hier sehr gut beschrieben, daher verzichte ich an dieser Stelle auf weitere Details: [PSAutoLab auf GitHub](https://github.com/pluralsight/PS-AutoLab-Env).
 
-**Nachtrag (September 2026):** Zwei Voraussetzungen dieses Abschnitts haben sich seit 2021 geändert. Das Repository PS-AutoLab-Env wurde am 15. November 2024 archiviert und ist seitdem schreibgeschützt; das Modul PSAutoLab lässt sich weiterhin aus der PowerShell Gallery installieren, wird aber nicht mehr weiterentwickelt. Und der Support für Windows 10 ist am 14. Oktober 2025 ausgelaufen — als Hostsystem kommt heute Windows 11 Pro oder Enterprise in Frage. Die virtuelle Maschine mit dem Namen WIN10 aus der Konfiguration PowerShellLab bleibt davon unberührt, sie ist Teil der Laborumgebung.
+**Nachtrag (November 2026):** Zwei Voraussetzungen dieses Abschnitts haben sich seit 2021 geändert. Das Repository PS-AutoLab-Env wurde am 15. November 2024 archiviert und ist seitdem schreibgeschützt; das Modul PSAutoLab lässt sich weiterhin aus der PowerShell Gallery installieren, wird aber nicht mehr weiterentwickelt. Und der Support für Windows 10 ist am 14. Oktober 2025 ausgelaufen — als Hostsystem kommt heute Windows 11 Pro oder Enterprise in Frage. Die virtuelle Maschine mit dem Namen WIN10 aus der Konfiguration PowerShellLab bleibt davon unberührt, sie ist Teil der Laborumgebung.
 
 Die für uns geeignete Konfiguration ist [PowerShellLab](https://github.com/pluralsight/PS-AutoLab-Env/blob/master/Configurations/PowerShellLab/Instructions.md). Zwar benötigen wir weder den WebServer auf dem Server SRV2 noch den Server SRV3, aber der Rest passt. Wenn Sie sich näher mit PSAutoLab beschäftigen möchten, dürfen Sie gerne die Konfiguration entsprechend anpassen.  
 Um später mit PowerShell reibungslos Verbindungen mit WinRM (also PowerShell Remoting) vom Client auf die Server einrichten zu können, ist die Installation der aktuellen Windows-Updates zwingend notwendig. Zudem wollen wir ja so realitätsnah arbeiten wie möglich, also nicht mit veralteten Versionen.  
@@ -55,7 +57,7 @@ Die virtuellen Maschinen richten sich nun selbständig ein, dieser Vorgang dauer
 Validate-Lab
 ```
 
-**Nachtrag (September 2026):** Ursprünglich stand hier `Invoke-Pester -Script .\VMValidate.test.ps1`. Seit Pester 5 gibt es den Parameter `-Script` nicht mehr, er heißt jetzt `-Path`; PSAutoLab setzt ab Version 5.0 Pester 5 voraus. `Validate-Lab` ist der Alias, den PSAutoLab selbst für diesen Test mitbringt, und funktioniert in beiden Versionen.
+**Nachtrag (November 2026):** Ursprünglich stand hier `Invoke-Pester -Script .\VMValidate.test.ps1`. Seit Pester 5 gibt es den Parameter `-Script` nicht mehr, er heißt jetzt `-Path`; PSAutoLab setzt ab Version 5.0 Pester 5 voraus. `Validate-Lab` ist der Alias, den PSAutoLab selbst für diesen Test mitbringt, und funktioniert in beiden Versionen.
 
 Hierbei wird zu jedem Test angezeigt, ob er bestanden wurde oder nicht. Damit kann erkannt werden, ob sich eine virtuelle Maschine nicht in die Domäne integriert hat, was einer der häufigsten Fehler ist. Dabei erscheint typischerweise diese Fehlermeldung: "[-] [SRV2] Should allow a PSSession but got error: Die Anmeldeinformationen sind ungültig." Ein Aus- und Einschalten der betroffenen virtuellen Maschine über den Hyper-V-Manager kann das Problem lösen. Alternativ können Sie alle Maschinen mit `Wipe-Lab` entfernen und dann neu aufbauen.
 
@@ -100,7 +102,7 @@ Für die Installation der SQL Server Instanzen werden noch die [Quellen](https:/
 
 Für den Zugriff auf die Quellen richte ich auf WIN10 entsprechende Freigaben ein. Auf dem Hostsystem nutze ich den Ordner "Resources" unterhalb des Autolab-Verzeichnisses, um diese Dateien abzulegen. Falls Sie ein anderes Verzeichnis nutzen, müssen Sie die ersten Zeilen des folgenden Skriptes entsprechend anpassen. Zudem verwende ich das Anfang 2021 aktuelle CU22 für den SQL Server 2017, Sie müssen also später den Dateinamen in der zweiten Zeile entsprechend anpassen.
 
-**Nachtrag (September 2026):** Für den SQL Server 2017 ist CU31 (KB5016884) vom 20. September 2022 das letzte kumulative Update; die Version ist seit dem 11. Oktober 2022 im erweiterten Support, der am 12. Oktober 2027 endet. Für eine neue Umgebung würde ich heute SQL Server 2022 oder 2025 nehmen — an den gezeigten Befehlen ändert das nur die Versionsnummer.
+**Nachtrag (November 2026):** Für den SQL Server 2017 ist CU31 (KB5016884) vom 20. September 2022 das letzte kumulative Update; die Version ist seit dem 11. Oktober 2022 im erweiterten Support, der am 12. Oktober 2027 endet. Für eine neue Umgebung würde ich heute SQL Server 2022 oder 2025 nehmen — an den gezeigten Befehlen ändert das nur die Versionsnummer.
 
 Weil wir der virtuellen Maschine ein virtuelles DVD-Laufwerk hinzufügen, müssen auch die folgenden Befehle wieder in einer administrativen PowerShell ausgeführt werden. Sie können einfach die für die Installation der virtuellen Maschinen genutzte PowerShell weiter verwenden.
 

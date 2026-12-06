@@ -4,7 +4,7 @@ Author: Andreas Jordan (anj@ordix.de)
 
 Published at: https://blog.ordix.de/microsoft-sql-server-setting-up-an-always-on-availability-group-with-powershell-part-2
 
-Published: January 2021, tested with the PSAutoLab environment from part 1 · Updated: September 2026
+Published: January 2021, tested with the PSAutoLab environment from part 1 · Updated: November 2026
 
 
 ## Part 2: The Windows failover cluster

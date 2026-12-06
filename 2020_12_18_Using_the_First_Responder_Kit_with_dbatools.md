@@ -4,7 +4,7 @@ Author: Andreas Jordan (anj@ordix.de)
 
 Published at: https://blog.ordix.de/sql-server-first-responder-kit-powershell-module-dbatools
 
-Published: December 2020, tested with SQL Server 2016 and dbatools 1.x · Updated: September 2026
+Published: December 2020, tested with SQL Server 2016 and dbatools 1.x · Updated: November 2026
 
 
 The SQL Server First Responder Kit by Brent Ozar should be familiar to most database administrators, all others please have a look [at Brent Ozar's website](https://www.brentozar.com/first-aid/) or [directly at the corresponding GitHub repository](https://github.com/BrentOzarULTD/SQL-Server-First-Responder-Kit).
@@ -28,7 +28,7 @@ If you have not yet installed the SQL Server First Responder Kit or want to upda
 Install-DbaFirstResponderKit -SqlInstance $server
 ```
 
-Now the procedure sp_Blitz can be executed. For this purpose there is the command [Invoke-DbaQuery](https://docs.dbatools.io/Invoke-DbaQuery) in dbatools. We only need the two parameters -SqlInstance and -Query, further parameters will be discussed in separate articles. I don't want to simply output the results, but store them in a variable. I recommend this in any case, because on the one hand the results are sometimes very extensive and would be displayed poorly on the screen, on the other hand we want to query the database only once and then continue working locally with the results.
+Now the procedure sp_Blitz can be executed. For this purpose there is the command [Invoke-DbaQuery](https://docs.dbatools.io/Invoke-DbaQuery) in dbatools. We only need the two parameters -SqlInstance and -Query. What the -As parameter changes about the result is described in my article "[DataRow, DataTable or PSObject? – What Invoke-DbaQuery returns with the -As parameter](https://blog.ordix.de/datarow-datatable-or-psobject-eng)". I don't want to simply output the results, but store them in a variable. I recommend this in any case, because on the one hand the results are sometimes very extensive and would be displayed poorly on the screen, on the other hand we want to query the database only once and then continue working locally with the results.
 
 ```powershell
 $spBlitz = Invoke-DbaQuery -SqlInstance $server -Query 'sp_Blitz'
@@ -40,7 +40,7 @@ The $spBlitz variable contains an array of data rows (more precisely: [System.Da
 $spBlitz | Out-GridView -Title sp_Blitz
 ```
 
-**Note (September 2026):** `Out-GridView` is available on Windows only, and it needs a graphical user interface — on a Server Core or Nano Server installation the command does not exist. It was missing entirely from PowerShell 6; as of PowerShell 7 it is back for Windows. If you work cross-platform or on a Core system, use `Out-ConsoleGridView` from the `Microsoft.PowerShell.ConsoleGuiTools` module, which renders the same table in the terminal.
+**Note (November 2026):** `Out-GridView` is available on Windows only, and it needs a graphical user interface — on a Server Core or Nano Server installation the command does not exist. It was missing entirely from PowerShell 6; as of PowerShell 7 it is back for Windows. If you work cross-platform or on a Core system, use `Out-ConsoleGridView` from the `Microsoft.PowerShell.ConsoleGuiTools` module, which renders the same table in the terminal.
 
 Of course, we can also save the data to a file to archive it for later or forward it to others for further analysis. CSV and JSON are the obvious formats; I recommend JSON and will use it here. Because with JSON, among other things, the information is stored whether it is a number or a string, which is crucial for sorting with Out-GridView, for example. However, it is important to note that the data is currently available as DataRow and contains metadata in addition to the actual data. Since these are not to be stored in the JSON document, they are removed before conversion to JSON. This allows the data to be displayed in a text editor without any problems.
 
@@ -64,7 +64,7 @@ $spBlitzFromFile = Get-Content -Path C:\Temp\spBlitz.json -Raw | ConvertFrom-Jso
 $spBlitzFromFile | Out-GridView -Title 'sp_Blitz (from a file)'
 ```
 
-How to output the results of sp_Blitz in Markdown format instead — and what speaks for and against it — is described in my article [Output results of sp_Blitz in markdown format](https://blog.ordix.de/output-results-of-sp-blitz-in-markdown-format).
+How to output the results of sp_Blitz in Markdown format instead — and what speaks for and against it — is described in my article “[Output results of sp_Blitz in markdown format](https://blog.ordix.de/output-results-of-sp-blitz-in-markdown-format)”.
 
 If you have now run the commands on your end and actually have questions about the results of sp_Blitz, please contact us.
 
